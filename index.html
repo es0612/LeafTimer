@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>LeafTimer</title>
+    <meta
+      name="description"
+      content="雨音や川のせせらぎを流しながら、集中と休憩をくり返すポモドーロタイマー。タイマーが進むと、小さな葉が芽から木へと育ちます。"
+    />
+    <style>
+      :root {
+        --bg: #f4f8f2;
+        --fg: #1d2a20;
+        --muted: #56665a;
+        --card: #ffffff;
+        --border: #d6e2d4;
+        --accent: #3f8a52;
+        --accent-dark: #2d6a3d;
+        --on-accent: #ffffff;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #121a14;
+          --fg: #e3ece3;
+          --muted: #9db3a1;
+          --card: #1a241c;
+          --border: #2c3b2f;
+          --accent: #6cc085;
+          --accent-dark: #8fd4a3;
+          --on-accent: #0f1a12;
+          color-scheme: dark;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font-family:
+          -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN",
+          "Noto Sans JP", sans-serif;
+        background: var(--bg);
+        color: var(--fg);
+        line-height: 1.7;
+      }
+      header {
+        text-align: center;
+        padding: 56px 20px 24px;
+      }
+      header h1 {
+        font-size: 2.2rem;
+        margin: 0 0 8px;
+        letter-spacing: 0.02em;
+      }
+      header p {
+        color: var(--muted);
+        margin: 0 auto;
+        max-width: 32em;
+      }
+      main {
+        max-width: 40rem;
+        margin: 0 auto;
+        padding: 8px 20px 48px;
+      }
+      section {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 20px 22px;
+        margin: 20px 0;
+      }
+      h2 {
+        font-size: 1.2rem;
+        margin: 0 0 8px;
+      }
+      p {
+        margin: 0 0 12px;
+      }
+      .links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+      .link {
+        display: inline-block;
+        padding: 9px 16px;
+        background: var(--accent);
+        color: var(--on-accent);
+        border-radius: 999px;
+        text-decoration: none;
+        font-weight: 600;
+      }
+      .link.secondary {
+        background: transparent;
+        color: var(--accent-dark);
+        border: 1.5px solid var(--accent);
+      }
+      footer {
+        text-align: center;
+        padding: 24px 20px 40px;
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>LeafTimer</h1>
+      <p>葉が育つ集中タイマー / A quiet Pomodoro timer</p>
+    </header>
+
+    <main>
+      <section>
+        <h2>LeafTimer とは</h2>
+        <p>
+          雨音や川のせせらぎを流しながら、集中と休憩をくり返すポモドーロタイマーです。タイマーが進むと、小さな葉が芽から木へと育ちます。
+        </p>
+        <div class="links">
+          <a class="link" href="https://apps.apple.com/app/id1520649806">App Store で見る</a>
+        </div>
+      </section>
+
+      <section>
+        <h2>お問い合わせ</h2>
+        <p>不具合の報告やご要望は、GitHub の Issues か note からお寄せください。</p>
+        <div class="links">
+          <a class="link secondary" href="https://github.com/es0612/LeafTimer/issues">GitHub Issues</a>
+          <a class="link secondary" href="https://note.com/es0612swift">note</a>
+        </div>
+      </section>
+
+      <section lang="en">
+        <h2>About LeafTimer</h2>
+        <p>
+          Focus and rest in turns, with soft rain or a river in the background. As the timer runs, a small leaf grows into a tree.
+        </p>
+        <div class="links">
+          <a class="link" href="https://apps.apple.com/app/id1520649806">View on the App Store</a>
+        </div>
+      </section>
+
+      <section lang="en">
+        <h2>Support</h2>
+        <p>For bug reports or requests, please use GitHub Issues or note.</p>
+        <div class="links">
+          <a class="link secondary" href="https://github.com/es0612/LeafTimer/issues">GitHub Issues</a>
+          <a class="link secondary" href="https://note.com/es0612swift">note</a>
+        </div>
+      </section>
+    </main>
+
+    <footer>© 2026 AsaPapaLab.</footer>
+  </body>
+</html>
