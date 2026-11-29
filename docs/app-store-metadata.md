@@ -7,7 +7,8 @@
 
 ## ja
 
-- marketing_url: https://note.com/es0612swift
+- marketing_url: https://es0612.github.io/LeafTimer/
+- support_url: https://es0612.github.io/LeafTimer/
 - copyright: 2026 AsaPapaLab.
 
 ### name
@@ -75,11 +76,11 @@ Focus for 25 minutes, rest for 5, with soft rain or a river in the background. A
 
 ### support_url
 
-https://note.com/es0612swift
+https://es0612.github.io/LeafTimer/
 
 ### marketing_url
 
-https://note.com/es0612swift
+https://es0612.github.io/LeafTimer/
 
 ### description
 
