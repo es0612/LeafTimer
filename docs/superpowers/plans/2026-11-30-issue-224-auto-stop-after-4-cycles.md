@@ -14,8 +14,9 @@
 
 - 上限は 4（作業 4 回の後の休憩が終わったら止める。5 回目の作業は始めない）。値は `AutoStopPolicy.workLimit` だけに置く
 - 回数はスタートを押すたびに 0 に戻す。手動の reset（左上のボタン）では戻さない
-- 止まった後の状態は、手で止めたときと同じ（`executeState = false`、`endDate = nil`、`timerManager.stop()`、`notificationScheduler.cancelAll()`、`audioManager.stop()`、`isIdleTimerDisabled = false`）。`breakState = false`、`currentTimeSecond = fullTimeSecond`
-- 止まる時点の音とバイブは、今の休憩の終わりと同じ（バイブは `vibration` が ON のときだけ、音は `audioManager.finishBreak()`）
+- 止まった後の状態: `executeState = false`、`endDate = nil`、`timerManager.stop()`、`notificationScheduler.cancelAll()`、`isIdleTimerDisabled = false`、`breakState = false`、`currentTimeSecond = fullTimeSecond`
+- 止まる時点の音とバイブは、今の休憩の終わりと同じ（バイブは `vibration` が ON のときだけ、音は `audioManager.finishBreak()`）。**自動停止では `audioManager.stop()` を呼ばない**: `DefaultAudioManager.stop()` は終わりの音（`stopAudioPlayer`）も止めるので、呼ぶと鳴った直後に切れる。作業の音は `finishBreak()` が止める
+- 基準（2026-11-30、`7acba52` での `make tests`）: `Executed 257 tests, with 2 tests skipped and 0 failures`、`** TEST SUCCEEDED **`。各 Task の後は 257 + その Task までに足したテストの数になり、failed 0 のまま。件数が減ったら止めて報告
 - 文言（固定。ja / en の `app/LeafTimer/App/{ja,en}.lproj/Localizable.strings` に足す）:
   - `notification.autoStop.title` = ja「タイマーを止めました」/ en「Timer stopped」
   - `notification.autoStop.body` = ja「4 回続けたので止めました。続けるときはスタートを押してください」/ en「Stopped after 4 Pomodoros in a row. Tap Start to keep going.」
@@ -25,7 +26,8 @@
 
 ## Review Focus
 
-1. **古い版の予約が残った端末**: 更新前に予約された ID `0`〜`5` と、新しい最大 9 件（ID `0`〜`8`）の両方を `cancelAll()` が消すこと → Task 2 のテスト `testCancelIdentifiersCoverLongestChain`
+1. **古い版の予約が残った端末**: 更新前に予約された ID `0`〜`5` と、新しい最大 9 件（ID `0`〜`8`）の両方を `cancelAll()` が消すこと → Task 2 のテスト `testCancelIdentifiersCoverLongestChain`（`cancelAll()` が実際に使う ID の一覧を検証する）
+6. **連続日数**: 一括で前日と今日の回を記録したとき、前日と今日の回数が分かれ、連続が 1 増えること（spy ではなく `LocalSessionStatsRepository` で）→ Task 3 `testRecordingYesterdayThenTodayExtendsStreak`
 2. **休憩の途中でスタートした場合**: 「作業 4 回の後の休憩の終わり」で止まり、最初の休憩の終わりでは止まらないこと → Task 1 `testStartedInBreakStopsAfterFourthWorksBreak`、Task 2 `testChainFromBreakHasNineEntries`
 3. **前面で 2 回数えてから背面に回り、戻った場合**: 前面で数えた回数を引き継ぎ、残り 2 回で止まること → Task 3 `testForegroundCountCarriesIntoReconcile`
 4. **0 時をまたいで戻った場合**: 前日に終わった回は前日、今日に終わった回は今日で記録すること → Task 1 `testWorkEndDatesAreActualEndTimes`、Task 3 `testReconcileRecordsEachWorkOnItsOwnDate`
@@ -81,6 +83,7 @@
 - Produces:
   - `NotificationChainBuilder.build(endDate: Date, breakState: Bool, workDuration: Int, breakDuration: Int, completedWorkSoFar: Int = 0) -> [NotificationEntry]`
   - `NotificationChainBuilder.maxEntries: Int`（= `AutoStopPolicy.workLimit * 2 + 1`。休憩の途中から始めたときの最長）
+  - `DefaultNotificationScheduler.allIdentifiers: [String]`（static。`(0..<NotificationChainBuilder.maxEntries).map { identifierPrefix + String($0) }`）。`cancelAll()` はこの一覧だけを使う
   - `static let cycles` は消す（参照は `DefaultNotificationScheduler.cancelAll` だけ。`maxEntries` に置き換える）
 - 規則: フェーズを順にたどり、作業の終わりで回数を 1 足す。休憩の終わりで `completedWorkSoFar + 回数 >= workLimit` なら、その 1 件を `notification.autoStop.title` / `.body` にして終える
 
@@ -88,9 +91,9 @@
   - `testChainFromWorkStopsAfterFourthBreak`: 作業中・0 回から → 8 件。`entries[7].titleKey == "notification.autoStop.title"`、`bodyKey == "notification.autoStop.body"`、`fireDate == endDate + 4 * brk + 3 * work`
   - `testChainFromBreakHasNineEntries`: 休憩中・0 回から → 9 件。最後が autoStop
   - `testChainShrinksWithCompletedWorkSoFar`: 作業中・`completedWorkSoFar: 2` → 4 件（作業・休憩・作業・休憩(autoStop)）
-  - `testCancelIdentifiersCoverLongestChain`: `NotificationChainBuilder.maxEntries == 9`
+  - `testCancelIdentifiersCoverLongestChain`: `NotificationChainBuilder.maxEntries == 9`、かつ `DefaultNotificationScheduler.allIdentifiers` が ID `0`〜`8` の 9 件（古い版の `0`〜`5` を含む）
   - `testAutoStopKeysExistInBothLanguages`: 3 キーが ja / en の両方で `"<<missing>>"` ではない（`LocalizationTestSupport` の `localized(_:locale:)` を使う）
-  - 既存の `testBuildsAlternatingChainFromWork` と `TimerNotificationIntegrationTests.testStartRequestsAuthorizationAndSchedulesChain` の件数 6 は 8 に直す
+  - 既存の件数 6 の期待値は 3 か所（grep `count, 6)` で確認済み）: `NotificationChainBuilderTests.swift:16`、`TimerNotificationIntegrationTests.swift:39`、`TimerNotificationIntegrationTests.swift:253`。どれも作業中・0 回からの予約なので 8 に直す。ほかに件数を前提にした箇所が見つかったら止めて報告
 
 - [ ] **Step 2: テストが失敗することを確かめる**（`make unit-tests`。件数と autoStop のキーで落ちる）
 
@@ -116,17 +119,20 @@
   - `@Published private(set) var autoStopped: Bool`（自動で止まったら true。スタートで false）
   - `func countWork(at date: Date)`（`recordSession(today: DateManager.convertTimeToString(time: date))`。その後の `todaysCount` は `DateManager.convertTimeToString(time: now())` のキーで読む。引数なしの `countWork()` は `countWork(at: now())` を呼ぶ形で残す）
 - 規則:
-  - `updateTime` で残り 0 のとき、`breakState == true` かつ `completedWorkInRun >= AutoStopPolicy.workLimit` なら、バイブ（ON のとき）→ `audioManager.finishBreak()` → 自動停止（Global Constraints の状態）→ `autoStopped = true`。それ以外は今までどおり
+  - `updateTime` で残り 0 のとき、`breakState == true` かつ `completedWorkInRun >= AutoStopPolicy.workLimit` なら、バイブ（ON のとき）→ `audioManager.finishBreak()` → 自動停止（Global Constraints の状態。`audioManager.stop()` は呼ばない）→ `autoStopped = true`。それ以外は今までどおり
+  - 手で止める処理と自動停止で共通の部分（タイマー・通知・画面ロック・状態）は private の 1 関数にまとめ、音の扱いだけを呼び出し側に残す
   - `handleWillEnterForeground` は `completedWorkSoFar: completedWorkInRun` を渡し、`completedWorkEndDates` の各日付で `countWork(at:)` を呼ぶ。`stopped` なら自動停止（音・バイブは鳴らさない。背面で最後の通知が届いているため）→ `autoStopped = true`
   - `rescheduleNotifications` は `completedWorkSoFar: completedWorkInRun` を渡す
 
 - [ ] **Step 1: 失敗するテストを書く**（`makeViewModel(clock:)` を使う。前面のフェーズ切り替えは、既存の `testNaturalPhaseSwitchReschedulesChain` と同じく `vm.currentTimeSecond = 0; vm.updateTime()` で進める）
-  - `testForegroundStopsAfterFourCycles`: スタート → 切り替えを 8 回 → `executeState == false`、`autoStopped == true`、`breakState == false`、`currentTimeSecond == fullTimeSecond`、`spyStats.recordSessionCallCount == 4`、`spyAudio.finishBreakCallCount` が 1 増えた、`spyNotification.cancelAllCallCount` が 1 増えた
+  - `testForegroundStopsAfterFourCycles`: スタート → 切り替えを 8 回 → `executeState == false`、`autoStopped == true`、`breakState == false`、`currentTimeSecond == fullTimeSecond`、`spyStats.recordSessionCallCount == 4`、`spyAudio.finishBreakCallCount` が 1 増えた、`spyAudio.stopCallCount` は増えていない、作業の音の開始（`startCallCount`）は増えていない、`spyNotification.cancelAllCallCount` が 1 増えた（`SpyAudioManager` のプロパティ名は実物に合わせる）
+  - `testReconcileStopStartsNoAudioAndNoChain`: 10 時間後に戻って止まったとき、作業の音を始めず、新しい予約（`scheduledChains` の件数）も増えない
   - `testForegroundDoesNotStopBeforeLimit`: 切り替え 7 回 → `executeState == true`、`autoStopped == false`
   - `testRestartAfterAutoStopRunsFourMoreCycles`（2 周目）: 上の 8 回で止まった後にスタート → `autoStopped == false`、`completedWorkInRun == 0`。さらに 8 回で再び止まり、`recordSessionCallCount == 8`
   - `testManualResetKeepsRunCount`: 2 回数えた後に `vm.reset()` → `completedWorkInRun == 2`
   - `testForegroundCountCarriesIntoReconcile`: 前面で 2 回数えて休憩中 → `clock.advance(by: 10 時間)` → `handleWillEnterForeground()` → `recordSessionCallCount == 4`、`executeState == false`、`autoStopped == true`
   - `testReconcileRecordsEachWorkOnItsOwnDate`: `SpySessionStatsRepository` に `recordedTodays: [String]` を足す。0 時の 10 分前に作業が終わるように `FakeClock(start:)` を置き、またいで戻る → 記録の 1 件目が前日、2 件目以降が当日のキー（`DateManager.convertTimeToString(time:)` で期待値を作る）
+  - `testRecordingYesterdayThenTodayExtendsStreak`（`SessionStatsLogicTests.swift` に足す。spy ではなく `LocalSessionStatsRepository` と `MockUserDefaultWrapper`）: 前日のキー → 今日のキーの順に `recordSession` → `dailyCount` が前日 1・今日 1 に分かれ、`currentStreak == 2`
   - `testRescheduleAfterTwoWorksSchedulesRemainingOnly`: 前面で 2 回数えた後（休憩中）の予約（`spyNotification.scheduledChains.last`）が 5 件（休憩・作業・休憩・作業・休憩）で、最後が autoStop
 
 - [ ] **Step 2: テストが失敗することを確かめる**（`make unit-tests`。`autoStopped` / `completedWorkInRun` が無いことのコンパイルエラー）
@@ -137,7 +143,7 @@
 
 - [ ] **Step 5: mutation**: ① 上限の判定を外す → `testForegroundStopsAfterFourCycles` が RED ② スタートで 0 に戻さない → `testRestartAfterAutoStopRunsFourMoreCycles` が RED ③ `reset()` で 0 に戻す → `testManualResetKeepsRunCount` が RED ④ reconcile に `completedWorkSoFar` を渡さない → `testForegroundCountCarriesIntoReconcile` が RED ⑤ `countWork(at:)` の日付に `now()` を使う → `testReconcileRecordsEachWorkOnItsOwnDate` が RED ⑥ 予約に `completedWorkSoFar` を渡さない → `testRescheduleAfterTwoWorksSchedulesRemainingOnly` が RED
 
-- [ ] **Step 6: Commit**（`TimerViewModel.swift`・`TimerNotificationIntegrationTests.swift`・`SpySessionStatsRepository.swift`）
+- [ ] **Step 6: Commit**（`TimerViewModel.swift`・`TimerNotificationIntegrationTests.swift`・`SpySessionStatsRepository.swift`・`SessionStatsLogicTests.swift`）
   `git commit -m "feat: 作業 4 回の後の休憩の終わりでタイマーを止め、各回を終わった日で数える (#224)"`
 
 ### Task 4: タイマー画面に 1 行出し、タップの手応えをタップだけにする
@@ -159,7 +165,7 @@
 
 - [ ] **Step 5: mutation**: 表示の条件を外す → `testNoticeHiddenWhileNotAutoStopped` が RED
 
-- [ ] **Step 6: Simulator で 1 回見る**（skill `leaftimer-simulator-verification`）: 設定を作業 5 分・休憩 1 分にし、前面のまま 4 往復（24 分）流す。止まって 1 行が出ること、START を押すと 1 行が消えることをスクショで残す。light / dark の 2 枚（ルール 31。背景は止まった後の work 状態）
+- [ ] **Step 6: Simulator で 1 回見る**（skill `leaftimer-simulator-verification`）: 設定を作業 5 分・休憩 1 分にし、前面のまま 4 往復（24 分）流す。止まって 1 行が出ること、START を押すと 1 行が消えることをスクショで残す。light / dark の 2 枚（ルール 31。背景は止まった後の work 状態）。あわせて、もう 1 台の Simulator（iPhone SE、文字サイズ最大の AX5）で同じ 24 分を並行に流し、1 行が増えても START ボタンと「今日 N」が画面に収まるかを見る（#191 で SE × AX4〜5 は余白が少ない）。収まらなければ止めて報告
 
 - [ ] **Step 7: Commit**（`TimerView.swift`・`AutoStopNoticeTests.swift`・`project.pbxproj`）
   `git commit -m "feat: 自動で止めたことをタイマー画面に 1 行で出す (#224)"`
