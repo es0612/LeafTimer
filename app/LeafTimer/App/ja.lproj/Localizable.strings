@@ -115,3 +115,6 @@
 "notification.workEnd.body" = "休憩しよう🍃";
 "notification.breakEnd.title" = "休憩終了！";
 "notification.breakEnd.body" = "次のポモドーロを始めよう";
+"notification.autoStop.title" = "タイマーを止めました";
+"notification.autoStop.body" = "4 回続けたので止めました。続けるときはスタートを押してください";
+"timer.autoStop.message" = "4 回続けたのでタイマーを止めました";

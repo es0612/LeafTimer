@@ -111,4 +111,7 @@
 "notification.workEnd.body" = "Time for a break 🍃";
 "notification.breakEnd.title" = "Break's over!";
 "notification.breakEnd.body" = "Let's start the next Pomodoro";
+"notification.autoStop.title" = "Timer stopped";
+"notification.autoStop.body" = "Stopped after 4 Pomodoros in a row. Tap Start to keep going.";
+"timer.autoStop.message" = "Stopped after 4 Pomodoros in a row";
 

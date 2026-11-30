@@ -36,7 +36,7 @@ final class TimerNotificationIntegrationTests: XCTestCase {
 
         XCTAssertEqual(spy.requestAuthorizationCallCount, 1)
         XCTAssertEqual(spy.scheduledChains.count, 1)
-        XCTAssertEqual(spy.scheduledChains[0].count, 6)
+        XCTAssertEqual(spy.scheduledChains[0].count, 8)
         XCTAssertEqual(spy.scheduledChains[0][0].titleKey, "notification.workEnd.title")
         XCTAssertEqual(
             spy.scheduledChains[0][0].fireDate,
@@ -250,7 +250,7 @@ final class TimerNotificationIntegrationTests: XCTestCase {
 
         XCTAssertEqual(spy.scheduledChains.count, 2)
         let newChain = spy.scheduledChains[1]
-        XCTAssertEqual(newChain.count, 6)
+        XCTAssertEqual(newChain.count, 8)
         XCTAssertEqual(newChain[0].titleKey, "notification.workEnd.title")
         XCTAssertEqual(
             newChain[0].fireDate,
