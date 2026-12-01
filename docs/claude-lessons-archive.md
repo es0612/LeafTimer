@@ -171,3 +171,14 @@ plan / spec のファイル名は `YYYY-MM-DD-issue-NN[-NN…]-slug.md` (slug �
 ### ルール 45
 
 CLAUDE.md にルールを新設・改訂する時は、**同じ話題を扱う既存行を `/usr/bin/grep` して自己矛盾を潰してから commit する**。ルール 44 (plan 命名) を追加した際、同じファイルの 13 行目が旧命名 `YYYY-MM-DD-<feature>.md` を指示したままで、新設した `make plan-docs-check` ゲートが次の plan-driven PR を最初の commit で確実に赤にする状態だった (final review が検出 — PR #156)。あわせて、その規約に従うファイルを**生成する plugin skill の boilerplate** (`writing-plans` / `brainstorming` 等。`~/.claude/plugins/cache/` 配下で repo からは直せない) が旧形式を出さないか確認し、出す場合はルール 37 と同じ形で「skill はこう出すので最初の commit 前に直せ」と明記する。
+
+## 2026-12-01 追記: #224 でルール 7 に足した 1 文の経緯
+
+### ルール 7 (既存の関数の流用・値の意味の変更)
+
+#224 (止め忘れたタイマーを作業 4 回の後で止める) で、plan の穴が 2 件、実装より後に見つかった。どちらも「流用する関数の中身」と「値を読む場所」を plan を書く時点で読んでいなかったのが原因。
+
+- plan は「自動停止の後は手で止めたときと同じ状態にする」と書いた。`DefaultAudioManager.stop()` は作業の音だけでなく終わりの音 (`stopAudioPlayer`) も止めるので、そのまま流用すると鳴った直後に切れる。advisor が implementer に渡す前に見つけた
+- 戻ったときの一括で記録する日付を「戻った日」から「作業が終わった日」に変えた。記録の後の表示が保存値の `stats.currentStreak` を読んでいたため、数日後に戻ると途切れた連続が「連続 5」のように出た (保存データは正しかった)。最終レビュー (I-1) で見つかり、`stats.streak(asOf: today)` に直した (PR #234)
+
+物差し: 次の 5 本の plan で、最終レビューが「流用した関数の副作用」「値の読み手の取りこぼし」を指摘する件数 0。
