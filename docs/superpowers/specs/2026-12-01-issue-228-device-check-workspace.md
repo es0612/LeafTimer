@@ -80,7 +80,7 @@
 ## Claude が決めたこと（builder check の質問への答え）
 - **ビルドする commit**: このブランチ（`feat/issue-228-device-check`）で UI テストのターゲット・scheme・テストを commit してから、`--ref HEAD` で `build` する（worktree には commit 済みのものしか入らない）。#223（PR #226）と #216（PR #219）の修正は master に入っているので、このブランチにも入っている
 - **#216 の合格の条件**: `com.apple.AppStore` が前面になること。universal link が Safari で開いた、確認のダイアログが出た、などで合格しなかったら、スクショを根拠にして「何が開いたか」を issue に書き、テストの条件を見直す（App Store ID は `Info.plist:33` に `1520649806` が入っている）
-- **画面の要素の探し方**: 文言は端末の言語で変わるので、テストが使う 4 つ（歯車・作業時間の選択・残り時間・評価ボタン）にアプリ側で `accessibilityIdentifier` を足す。足した後に `make tests` が 286 件・失敗 0 のままであることを確かめる
+- **画面の要素の探し方**: 文言は端末の言語で変わるので、テストが使う 5 つ（歯車・作業時間の選択・残り時間・評価ボタン・設定の完了ボタン。計画を書くときに、設定から戻るための完了ボタンを足した）にアプリ側で `accessibilityIdentifier` を足す。足した後に `make tests` が 286 件・失敗 0 のままであることを確かめる
 - **署名**: 新しいターゲットの `DEVELOPMENT_TEAM` はアプリと同じにする。ランナーの ID `jp.ema.LeafTimerUITests` はそのまま使う。署名やプロビジョニングで失敗したら、エラー文をそのまま報告して止める
 - **Firebase**: まず `.dev` のまま 1 回回す。起動直後に落ちたら、`--copy` で `BUNDLE_ID` を `.dev` に書き換えたコピーを使う（元のファイルは変えない）
 - **広告**: `build-for-testing` は Debug ビルドなので、Google のテスト用の広告 ID が使われる（`KeyManager.swift:25`）。さらに起動引数 `-HideAds` で広告を出さない
