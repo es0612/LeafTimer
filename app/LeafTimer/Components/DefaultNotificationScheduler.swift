@@ -7,6 +7,10 @@ import UserNotifications
 class DefaultNotificationScheduler: NotificationScheduler {
     private let center = UNUserNotificationCenter.current()
     private static let identifierPrefix = "jp.ema.LeafTimer.phase."
+    // 古い版が予約した 0〜5 も含む最長チェーン分の ID。cancelAll はこの一覧だけを使う
+    static var allIdentifiers: [String] {
+        (0..<NotificationChainBuilder.maxEntries).map { identifierPrefix + String($0) }
+    }
     private var didRequestAuthorization = false
     // Issue #54 I-2: 許可応答前に scheduleChain された entries を保持し、
     // granted 後に自己完結で再予約する (add() の .notDetermined 未検証セマンティクスに依存しない)
@@ -60,8 +64,7 @@ class DefaultNotificationScheduler: NotificationScheduler {
         // Issue #120: 許可ダイアログ応答と Stop の交錯レースで completion が
         // 停止済みチェーンを復活させないよう、保持中 entries も同時に破棄する
         lastEntries = []
-        let identifiers = (0..<(NotificationChainBuilder.cycles * 2))
-            .map { Self.identifierPrefix + String($0) }
+        let identifiers = Self.allIdentifiers
         center.removePendingNotificationRequests(withIdentifiers: identifiers)
         // Issue #120 (M-1): 配送済みバナーも通知センターから掃除する。
         // scheduleChain 経由でも呼ばれるため、再予約時に stale バナーが消えるのは意図した挙動

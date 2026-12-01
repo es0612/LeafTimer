@@ -35,6 +35,12 @@ class TimerViewModel: ObservableObject {
     @Published
     var longestStreak: Int
 
+    // Issue #224: スタートしてから数えた作業の回数 (手動の reset では戻さない)
+    private(set) var completedWorkInRun = 0
+    // Issue #224: 作業 4 回の後の休憩の終わりで自動で止まったとき true (スタートで false)
+    @Published
+    private(set) var autoStopped = false
+
     private var isFirstOpen = true
 
     // Issue #56: 壁時計基準の残り時間補正。
@@ -118,6 +124,8 @@ class TimerViewModel: ObservableObject {
     func onPressedTimerButton() {
         switch executeState {
         case false:
+            completedWorkInRun = 0
+            autoStopped = false
             executeState = true
             endDate = now().addingTimeInterval(TimeInterval(currentTimeSecond))
             timerManager.start(target: self)
@@ -130,14 +138,26 @@ class TimerViewModel: ObservableObject {
             }
 
         case true:
-            executeState = false
-            endDate = nil
-            timerManager.stop()
-            notificationScheduler.cancelAll()
+            stopRunning()
             audioManager.stop()
-
-            UIApplication.shared.isIdleTimerDisabled = false
         }
+    }
+
+    // 手で止める処理と自動停止で共通の部分。音の扱いは呼び出し側に残す
+    private func stopRunning() {
+        executeState = false
+        endDate = nil
+        timerManager.stop()
+        notificationScheduler.cancelAll()
+        UIApplication.shared.isIdleTimerDisabled = false
+    }
+
+    // Issue #224: 自動停止後の状態 (次のスタートは新しい作業から)
+    private func autoStop() {
+        stopRunning()
+        breakState = false
+        currentTimeSecond = fullTimeSecond
+        autoStopped = true
     }
 
     func reset() {
@@ -174,6 +194,14 @@ class TimerViewModel: ObservableObject {
                 audioManager.vibration()
             }
 
+            // 作業 4 回の後の休憩の終わり: 5 回目は始めず止める。
+            // audioManager.stop() は終わりの音も止めるので呼ばない (finishBreak が作業の音を止める)
+            if breakState && completedWorkInRun >= AutoStopPolicy.workLimit {
+                audioManager.finishBreak()
+                autoStop()
+                return
+            }
+
             switchBreakState()
             reset() // endDate と通知チェーンの張り直しを含む
 
@@ -201,14 +229,15 @@ class TimerViewModel: ObservableObject {
         }
     }
 
-    // Issue #54: 現在の endDate / フェーズから先 3 往復分の通知チェーンを予約し直す
+    // Issue #54: 現在の endDate / フェーズから自動で止まる時点までの通知チェーンを予約し直す
     private func rescheduleNotifications() {
         guard executeState, let endDate else { return }
         let entries = NotificationChainBuilder.build(
             endDate: endDate,
             breakState: breakState,
             workDuration: fullTimeSecond,
-            breakDuration: fullBreakTimeSecond
+            breakDuration: fullBreakTimeSecond,
+            completedWorkSoFar: completedWorkInRun
         )
         notificationScheduler.scheduleChain(entries: entries)
     }
@@ -241,17 +270,25 @@ class TimerViewModel: ObservableObject {
             breakState: breakState,
             workDuration: fullTimeSecond,
             breakDuration: fullBreakTimeSecond,
-            now: now()
+            now: now(),
+            completedWorkSoFar: completedWorkInRun
         )
 
-        let crossed = result.completedWorkCount > 0 || result.breakState != breakState
+        let crossed = result.completedWorkCount > 0 || result.breakState != breakState || result.stopped
         guard crossed else {
             currentTimeSecond = result.remainingSeconds
             return
         }
 
-        for _ in 0..<result.completedWorkCount {
-            countWork()
+        // 0 時をまたぐ場合に備え、各回を実際に終わった日で数える
+        for endedAt in result.completedWorkEndDates {
+            countWork(at: endedAt)
+        }
+
+        // 背面で最後の通知が届いているので、音・バイブは鳴らさず止める
+        if result.stopped {
+            autoStop()
+            return
         }
 
         breakState = result.breakState
@@ -308,11 +345,17 @@ class TimerViewModel: ObservableObject {
     }
 
     func countWork() {
-        let today = DateManager.getToday()
-        let stats = sessionStatsRepository.recordSession(today: today)
+        countWork(at: now())
+    }
 
+    func countWork(at date: Date) {
+        completedWorkInRun += 1
+        let stats = sessionStatsRepository.recordSession(today: DateManager.convertTimeToString(time: date))
+
+        // 画面の「今日 N」は今日のキーで読む (前日の回を一括で記録しても今日の値を出す)
+        let today = DateManager.convertTimeToString(time: now())
         todaysCount = stats.dailyCount[today] ?? 0
-        currentStreak = stats.currentStreak
+        currentStreak = stats.streak(asOf: today)
         longestStreak = stats.longestStreak
 
         // Legacy: requestReviewIfNeeded が `totalPomodoroCount` 単独 key に依存しているため

@@ -9,6 +9,7 @@ struct TimerView: View {
     var settingViewModel: SettingViewModel
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var showOnboarding = false
+    @State private var timerButtonTapCount = 0
 
     /// タイマー数字は 78pt と大きく、本文と同率 (AX5 で約 3.1 倍) に拡大すると
     /// 画面幅に収まらない。largeTitle 基準 (約 1.76 倍) に緩めた上で上限を張る。
@@ -68,6 +69,11 @@ struct TimerView: View {
             : AnyLayout(HStackLayout(spacing: 10))
     }
 
+    /// Issue #224: 自動停止の 1 行は、アクセシビリティサイズでは SE の枠に収まらないため出さない。
+    static func showsAutoStopNotice(autoStopped: Bool, dynamicTypeSize: DynamicTypeSize) -> Bool {
+        autoStopped && !dynamicTypeSize.isAccessibilitySize
+    }
+
     private var timerContent: some View {
         NavigationStack {
             GeometryReader { geometry in
@@ -105,10 +111,23 @@ struct TimerView: View {
                             }
                         }
                         // Issue #61: 最頻操作の開始/停止に押下手応えを付ける。
-                        // executeState はタップ以外で変化しないため誤発火しない。
+                        // Issue #224: executeState は 4 回続けた自動停止でも変わるため、
+                        // trigger はタップの回数にする (自動停止で手応えを鳴らさない)。
                         // vibration 設定 (フェーズ終了バイブ用) とは意図的に非連動
-                        .sensoryFeedback(.impact(weight: .medium), trigger: timerViewModel.executeState)
+                        .sensoryFeedback(.impact(weight: .medium), trigger: timerButtonTapCount)
                         .accessibilityLabel(timerViewModel.getAccessibilityLabel())
+
+                        // Issue #224: 自動で止めたときだけ、止めた理由を 1 行で出す (START で消える)。
+                        // アクセシビリティサイズでは出さない (showsAutoStopNotice)
+                        if Self.showsAutoStopNotice(autoStopped: timerViewModel.autoStopped, dynamicTypeSize: dynamicTypeSize) {
+                            Text(NSLocalizedString("timer.autoStop.message", comment: "Shown after the timer stopped by itself"))
+                                .font(.footnote)
+                                .foregroundStyle(.secondary)
+                                .multilineTextAlignment(.center)
+                                .fixedSize(horizontal: false, vertical: true)
+                                .padding(.horizontal)
+                                .accessibilityIdentifier("timer.autoStopNotice")
+                        }
 
                         // Issue #113: accessibility サイズでは横並びが SE 幅に収まらないため縦積みへ
                         statChipLayout {
@@ -229,6 +248,7 @@ struct TimerView: View {
     // MARK: - Private methods
 
     private func didTapTimerButton() {
+        timerButtonTapCount += 1
         timerViewModel.onPressedTimerButton()
     }
 

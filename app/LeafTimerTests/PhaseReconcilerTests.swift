@@ -17,8 +17,8 @@ final class PhaseReconcilerTests: XCTestCase {
             now: base.addingTimeInterval(100)
         )
         XCTAssertEqual(result, PhaseReconcileResult(
-            breakState: false, completedWorkCount: 0,
-            remainingSeconds: 500, newEndDate: end
+            breakState: false, completedWorkEndDates: [],
+            remainingSeconds: 500, newEndDate: end, stopped: false
         ))
     }
 
@@ -87,5 +87,88 @@ final class PhaseReconcilerTests: XCTestCase {
         )
         XCTAssertEqual(result.completedWorkCount, 0)
         XCTAssertEqual(result.remainingSeconds, 0)
+    }
+
+    // Issue #224: 作業 4 回の後の休憩の終わりで止める (1 時間後に戻っても止まった時刻を返す)
+    func testStopsAtBreakEndAfterFourthWork() {
+        let end = base.addingTimeInterval(600)
+        let fourthBreakEnd = end.addingTimeInterval(TimeInterval(4 * (work + brk) - work))
+        let result = PhaseReconciler.reconcile(
+            endDate: end, breakState: false,
+            workDuration: work, breakDuration: brk,
+            now: fourthBreakEnd.addingTimeInterval(3600)
+        )
+        XCTAssertTrue(result.stopped)
+        XCTAssertEqual(result.completedWorkCount, 4)
+        XCTAssertEqual(result.breakState, false)
+        XCTAssertEqual(result.remainingSeconds, work)
+        XCTAssertEqual(result.newEndDate, fourthBreakEnd)
+    }
+
+    // 4 回目の作業を前面で終えた後の休憩中に離れ、休憩の終わりの後に戻る
+    func testStopsAtBreakEndWhenFourWorksAlreadyCounted() {
+        let end = base.addingTimeInterval(100)
+        let result = PhaseReconciler.reconcile(
+            endDate: end, breakState: true,
+            workDuration: work, breakDuration: brk,
+            now: end.addingTimeInterval(3600),
+            completedWorkSoFar: 4
+        )
+        XCTAssertTrue(result.stopped)
+        XCTAssertEqual(result.completedWorkEndDates, [])
+        XCTAssertEqual(result.newEndDate, end)
+    }
+
+    func testDoesNotStopBeforeLimit() {
+        let end = base.addingTimeInterval(600)
+        // 3 回目の休憩の終わりの 1 分後 (4 回目の作業の途中)
+        let thirdBreakEnd = end.addingTimeInterval(TimeInterval(3 * (work + brk) - work))
+        let result = PhaseReconciler.reconcile(
+            endDate: end, breakState: false,
+            workDuration: work, breakDuration: brk,
+            now: thirdBreakEnd.addingTimeInterval(60)
+        )
+        XCTAssertFalse(result.stopped)
+        XCTAssertEqual(result.completedWorkCount, 3)
+    }
+
+    // 休憩から始めた場合、最初の休憩の終わりでは止まらない
+    func testStartedInBreakStopsAfterFourthWorksBreak() {
+        let end = base.addingTimeInterval(100)
+        let result = PhaseReconciler.reconcile(
+            endDate: end, breakState: true,
+            workDuration: work, breakDuration: brk,
+            now: end.addingTimeInterval(10 * 3600)
+        )
+        XCTAssertEqual(result.completedWorkCount, 4)
+        XCTAssertTrue(result.stopped)
+    }
+
+    // 前面で数えた回数を引き継ぐと、残りの回数で止まる
+    func testCompletedWorkSoFarShortensTheRun() {
+        let end = base.addingTimeInterval(600)
+        let result = PhaseReconciler.reconcile(
+            endDate: end, breakState: false,
+            workDuration: work, breakDuration: brk,
+            now: end.addingTimeInterval(10 * 3600),
+            completedWorkSoFar: 2
+        )
+        XCTAssertEqual(result.completedWorkCount, 2)
+        XCTAssertTrue(result.stopped)
+    }
+
+    // 各回の日付は now ではなく、その作業が実際に終わった時刻
+    func testWorkEndDatesAreActualEndTimes() {
+        let end = base.addingTimeInterval(600)
+        let result = PhaseReconciler.reconcile(
+            endDate: end, breakState: false,
+            workDuration: work, breakDuration: brk,
+            now: end.addingTimeInterval(10 * 3600)
+        )
+        let step = TimeInterval(work + brk)
+        XCTAssertEqual(result.completedWorkEndDates, [
+            end, end.addingTimeInterval(step),
+            end.addingTimeInterval(2 * step), end.addingTimeInterval(3 * step)
+        ])
     }
 }

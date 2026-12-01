@@ -27,7 +27,7 @@ final class TimerNotificationIntegrationTests: XCTestCase {
         return (vm, spyNotification, spyStats, spyAudio)
     }
 
-    // 開始 → 許可リクエスト 1 回 + 6 件チェーン予約
+    // 開始 → 許可リクエスト 1 回 + 8 件チェーン予約
     func testStartRequestsAuthorizationAndSchedulesChain() {
         let clock = FakeClock()
         let (vm, spy, _, _) = makeViewModel(clock: clock)
@@ -36,7 +36,7 @@ final class TimerNotificationIntegrationTests: XCTestCase {
 
         XCTAssertEqual(spy.requestAuthorizationCallCount, 1)
         XCTAssertEqual(spy.scheduledChains.count, 1)
-        XCTAssertEqual(spy.scheduledChains[0].count, 6)
+        XCTAssertEqual(spy.scheduledChains[0].count, 8)
         XCTAssertEqual(spy.scheduledChains[0][0].titleKey, "notification.workEnd.title")
         XCTAssertEqual(
             spy.scheduledChains[0][0].fireDate,
@@ -250,7 +250,7 @@ final class TimerNotificationIntegrationTests: XCTestCase {
 
         XCTAssertEqual(spy.scheduledChains.count, 2)
         let newChain = spy.scheduledChains[1]
-        XCTAssertEqual(newChain.count, 6)
+        XCTAssertEqual(newChain.count, 8)
         XCTAssertEqual(newChain[0].titleKey, "notification.workEnd.title")
         XCTAssertEqual(
             newChain[0].fireDate,
@@ -267,5 +267,205 @@ final class TimerNotificationIntegrationTests: XCTestCase {
         vm.reset()
 
         XCTAssertTrue(spy.scheduledChains.isEmpty)
+    }
+
+    // MARK: - Issue #224: 作業 4 回の後の休憩の終わりで止める
+
+    // 前面のフェーズ切り替えを n 回進める (updateTime が 0 到達で切り替える)
+    private func switchPhase(_ vm: TimerViewModel, times: Int) {
+        for _ in 0..<times {
+            vm.currentTimeSecond = 0
+            vm.updateTime()
+        }
+    }
+
+    func testForegroundStopsAfterFourCycles() {
+        let clock = FakeClock()
+        let (vm, spy, spyStats, spyAudio) = makeViewModel(clock: clock)
+
+        vm.onPressedTimerButton()
+        switchPhase(vm, times: 7)
+        let finishBreakBefore = spyAudio.finishBreakCallCount
+        let stopBefore = spyAudio.stopCallCount
+        let startBefore = spyAudio.startCallCount
+        let cancelBefore = spy.cancelAllCallCount
+        let vibrationBefore = spyAudio.vibrationCallCount
+
+        switchPhase(vm, times: 1)
+
+        XCTAssertFalse(vm.executeState)
+        XCTAssertTrue(vm.autoStopped)
+        XCTAssertFalse(vm.breakState)
+        XCTAssertEqual(vm.currentTimeSecond, vm.fullTimeSecond)
+        XCTAssertEqual(spyStats.recordSessionCallCount, 4)
+        XCTAssertEqual(spyAudio.finishBreakCallCount, finishBreakBefore + 1)
+        XCTAssertEqual(spyAudio.vibrationCallCount, vibrationBefore + 1)
+        XCTAssertEqual(spyAudio.stopCallCount, stopBefore)
+        XCTAssertEqual(spyAudio.startCallCount, startBefore)
+        XCTAssertEqual(spy.cancelAllCallCount, cancelBefore + 1)
+    }
+
+    func testReconcileStopStartsNoAudioAndNoChain() {
+        let clock = FakeClock()
+        let (vm, spy, _, spyAudio) = makeViewModel(clock: clock)
+
+        vm.onPressedTimerButton()
+        let startBefore = spyAudio.startCallCount
+        let chainsBefore = spy.scheduledChains.count
+
+        clock.advance(by: 10 * 3600)
+        vm.handleWillEnterForeground()
+
+        XCTAssertFalse(vm.executeState)
+        XCTAssertTrue(vm.autoStopped)
+        XCTAssertEqual(spyAudio.startCallCount, startBefore)
+        XCTAssertEqual(spy.scheduledChains.count, chainsBefore)
+    }
+
+    func testForegroundDoesNotStopBeforeLimit() {
+        let clock = FakeClock()
+        let (vm, _, _, _) = makeViewModel(clock: clock)
+
+        vm.onPressedTimerButton()
+        switchPhase(vm, times: 7)
+
+        XCTAssertTrue(vm.executeState)
+        XCTAssertFalse(vm.autoStopped)
+    }
+
+    // 2 周目: 止まった後にスタートすると、また 4 回まで続く
+    func testRestartAfterAutoStopRunsFourMoreCycles() {
+        let clock = FakeClock()
+        let (vm, _, spyStats, _) = makeViewModel(clock: clock)
+
+        vm.onPressedTimerButton()
+        switchPhase(vm, times: 8)
+        XCTAssertTrue(vm.autoStopped)
+
+        vm.onPressedTimerButton()
+        XCTAssertFalse(vm.autoStopped)
+        XCTAssertEqual(vm.completedWorkInRun, 0)
+        XCTAssertTrue(vm.executeState)
+
+        switchPhase(vm, times: 8)
+        XCTAssertFalse(vm.executeState)
+        XCTAssertTrue(vm.autoStopped)
+        XCTAssertEqual(spyStats.recordSessionCallCount, 8)
+    }
+
+    func testManualResetKeepsRunCount() {
+        let clock = FakeClock()
+        let (vm, _, _, _) = makeViewModel(clock: clock)
+
+        vm.onPressedTimerButton()
+        switchPhase(vm, times: 3)
+        XCTAssertEqual(vm.completedWorkInRun, 2)
+
+        vm.reset()
+
+        XCTAssertEqual(vm.completedWorkInRun, 2)
+    }
+
+    // 前面で 2 回数えた後に背面へ回り、戻ったら残り 2 回で止まる
+    func testForegroundCountCarriesIntoReconcile() {
+        let clock = FakeClock()
+        let (vm, _, spyStats, _) = makeViewModel(clock: clock)
+
+        vm.onPressedTimerButton()
+        switchPhase(vm, times: 3)
+        XCTAssertEqual(spyStats.recordSessionCallCount, 2)
+
+        clock.advance(by: 10 * 3600)
+        vm.handleWillEnterForeground()
+
+        XCTAssertEqual(spyStats.recordSessionCallCount, 4)
+        XCTAssertFalse(vm.executeState)
+        XCTAssertTrue(vm.autoStopped)
+    }
+
+    // 0 時をまたいで戻ったら、各回を実際に終わった日のキーで記録する
+    func testReconcileRecordsEachWorkOnItsOwnDate() {
+        let midnight = Calendar.current.startOfDay(for: Date())
+        // 最初の作業が 0 時の 10 分前に終わるよう、開始を (作業時間 + 10 分) 前に置く
+        let clock = FakeClock(start: midnight.addingTimeInterval(-TimeInterval(25 * 60 + 10 * 60)))
+        let (vm, _, spyStats, _) = makeViewModel(clock: clock)
+
+        vm.onPressedTimerButton()
+        clock.advance(by: 10 * 3600)
+        vm.handleWillEnterForeground()
+
+        let yesterdayKey = DateManager.convertTimeToString(time: midnight.addingTimeInterval(-600))
+        let todayKey = DateManager.convertTimeToString(time: midnight.addingTimeInterval(1))
+        XCTAssertEqual(spyStats.recordedTodays.count, 4)
+        XCTAssertEqual(spyStats.recordedTodays.first, yesterdayKey)
+        XCTAssertEqual(Array(spyStats.recordedTodays.dropFirst()), [String](repeating: todayKey, count: 3))
+    }
+
+    // 最後の休憩の途中で画面を消し、休憩の終わりの後に戻る: 5 回目の作業は数えず、音もバイブも増やさない
+    func testForegroundAfterFourthWorkDuringBreakStopsWithoutExtraRecord() {
+        let clock = FakeClock()
+        let (vm, _, spyStats, spyAudio) = makeViewModel(clock: clock)
+
+        vm.onPressedTimerButton()
+        switchPhase(vm, times: 7)
+        let finishBreakBefore = spyAudio.finishBreakCallCount
+        let vibrationBefore = spyAudio.vibrationCallCount
+
+        clock.advance(by: TimeInterval(vm.fullBreakTimeSecond + 3600))
+        vm.handleWillEnterForeground()
+
+        XCTAssertFalse(vm.executeState)
+        XCTAssertTrue(vm.autoStopped)
+        XCTAssertEqual(spyStats.recordSessionCallCount, 4)
+        XCTAssertEqual(spyAudio.finishBreakCallCount, finishBreakBefore)
+        XCTAssertEqual(spyAudio.vibrationCallCount, vibrationBefore)
+    }
+
+    // 金曜 20:00 にスタートして止め忘れ、2 日半後に戻る: 4 回とも金曜の記録だが、画面は今日の値 (連続 0・今日 0)
+    func testForegroundDaysLaterShowsTodaysValuesNotStoredStreak() throws {
+        let friday = try XCTUnwrap(Calendar.current.date(
+            byAdding: .day, value: -4, to: Calendar.current.startOfDay(for: Date())))
+        let fridayKey = DateManager.convertTimeToString(time: friday)
+        let clock = FakeClock(start: friday.addingTimeInterval(20 * 3600))
+        let (vm, _, spyStats, _) = makeViewModel(clock: clock)
+        spyStats.stubLoadResult = SessionStats(
+            dailyCount: [fridayKey: 4],
+            totalCount: 20,
+            currentStreak: 5,
+            longestStreak: 5,
+            lastSessionDate: fridayKey
+        )
+
+        vm.onPressedTimerButton()
+        clock.advance(by: 60 * 3600)
+        vm.handleWillEnterForeground()
+
+        XCTAssertEqual(spyStats.recordSessionCallCount, 4)
+        XCTAssertEqual(vm.currentStreak, 0, "最後の記録は 2 日以上前なので連続は途切れている")
+        XCTAssertEqual(vm.todaysCount, 0, "今日の回はまだ無い")
+    }
+
+    func testRescheduleAfterTwoWorksSchedulesRemainingOnly() {
+        let clock = FakeClock()
+        let (vm, spy, _, _) = makeViewModel(clock: clock)
+
+        vm.onPressedTimerButton()
+        switchPhase(vm, times: 3)
+
+        let chain = spy.scheduledChains.last
+        XCTAssertEqual(chain?.count, 5)
+        XCTAssertEqual(chain?.last?.titleKey, "notification.autoStop.title")
+    }
+
+    func testRescheduleAfterFourWorksSchedulesOnlyAutoStop() {
+        let clock = FakeClock()
+        let (vm, spy, _, _) = makeViewModel(clock: clock)
+
+        vm.onPressedTimerButton()
+        switchPhase(vm, times: 7)
+
+        let chain = spy.scheduledChains.last
+        XCTAssertEqual(chain?.count, 1)
+        XCTAssertEqual(chain?.first?.titleKey, "notification.autoStop.title")
     }
 }

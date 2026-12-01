@@ -14,35 +14,43 @@ protocol NotificationScheduler {
     func cancelAll()
 }
 
-// タイマー開始時点の状態から先 3 往復分のフェーズ境界通知を組み立てる純粋ロジック。
+// タイマー開始時点の状態から、自動で止まる時点（作業 AutoStopPolicy.workLimit 回の後の休憩の終わり）までの
+// フェーズ境界通知を組み立てる純粋ロジック。最後の 1 件は「止めた」ことを知らせる文にする。
 enum NotificationChainBuilder {
-    static let cycles = 3
+    // 休憩の途中から始めたときの最長（休憩 + (作業 + 休憩) × workLimit）
+    static let maxEntries = AutoStopPolicy.workLimit * 2 + 1
 
     static func build(
         endDate: Date,
         breakState: Bool,
         workDuration: Int,
-        breakDuration: Int
+        breakDuration: Int,
+        completedWorkSoFar: Int = 0
     ) -> [NotificationEntry] {
         guard workDuration + breakDuration > 0 else { return [] }
 
         var entries: [NotificationEntry] = []
         var fireDate = endDate
         var isBreak = breakState
+        var completedWork = completedWorkSoFar
 
-        for _ in 0..<(cycles * 2) {
-            let entry = isBreak
-                ? NotificationEntry(
+        while entries.count < maxEntries {
+            if isBreak {
+                let shouldStop = completedWork >= AutoStopPolicy.workLimit
+                entries.append(NotificationEntry(
                     fireDate: fireDate,
-                    titleKey: "notification.breakEnd.title",
-                    bodyKey: "notification.breakEnd.body"
-                )
-                : NotificationEntry(
+                    titleKey: shouldStop ? "notification.autoStop.title" : "notification.breakEnd.title",
+                    bodyKey: shouldStop ? "notification.autoStop.body" : "notification.breakEnd.body"
+                ))
+                if shouldStop { break }
+            } else {
+                entries.append(NotificationEntry(
                     fireDate: fireDate,
                     titleKey: "notification.workEnd.title",
                     bodyKey: "notification.workEnd.body"
-                )
-            entries.append(entry)
+                ))
+                completedWork += 1
+            }
 
             isBreak.toggle()
             let nextDuration = isBreak ? breakDuration : workDuration

@@ -92,6 +92,17 @@ final class SessionStatsLogicTests: XCTestCase {
         XCTAssertEqual(stats.longestStreak, 2)
     }
 
+    // Issue #224: 背面から戻った一括で、前日 → 今日の順に記録しても連続が 1 増える
+    func testRecordingYesterdayThenTodayExtendsStreak() {
+        let repo = LocalSessionStatsRepository(userDefaults: testDefaults)
+        _ = repo.recordSession(today: "2026/05/27")
+        let stats = repo.recordSession(today: "2026/05/28")
+
+        XCTAssertEqual(stats.dailyCount["2026/05/27"], 1)
+        XCTAssertEqual(stats.dailyCount["2026/05/28"], 1)
+        XCTAssertEqual(stats.currentStreak, 2)
+    }
+
     func testGap_streakResets() {
         let repo = LocalSessionStatsRepository(userDefaults: testDefaults)
         _ = repo.recordSession(today: "2026/05/26")
