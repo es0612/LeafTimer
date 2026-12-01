@@ -69,6 +69,11 @@ struct TimerView: View {
             : AnyLayout(HStackLayout(spacing: 10))
     }
 
+    /// Issue #224: 自動停止の 1 行は、アクセシビリティサイズでは SE の枠に収まらないため出さない。
+    static func showsAutoStopNotice(autoStopped: Bool, dynamicTypeSize: DynamicTypeSize) -> Bool {
+        autoStopped && !dynamicTypeSize.isAccessibilitySize
+    }
+
     private var timerContent: some View {
         NavigationStack {
             GeometryReader { geometry in
@@ -112,8 +117,9 @@ struct TimerView: View {
                         .sensoryFeedback(.impact(weight: .medium), trigger: timerButtonTapCount)
                         .accessibilityLabel(timerViewModel.getAccessibilityLabel())
 
-                        // Issue #224: 自動で止めたときだけ、止めた理由を 1 行で出す (START で消える)
-                        if timerViewModel.autoStopped {
+                        // Issue #224: 自動で止めたときだけ、止めた理由を 1 行で出す (START で消える)。
+                        // アクセシビリティサイズでは出さない (showsAutoStopNotice)
+                        if Self.showsAutoStopNotice(autoStopped: timerViewModel.autoStopped, dynamicTypeSize: dynamicTypeSize) {
                             Text(NSLocalizedString("timer.autoStop.message", comment: "Shown after the timer stopped by itself"))
                                 .font(.footnote)
                                 .foregroundStyle(.secondary)
