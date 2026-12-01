@@ -66,6 +66,7 @@
 		6E53F451AEEC9A8E3F11DB73 /* TimerViewModelAccessibilityTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 011A26D8BCAD28F9B1BFECC1 /* TimerViewModelAccessibilityTests.swift */; };
 		805461750A8F83B7A5F713B1 /* StatLocalizationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6CD2388AFF3537F36562A156 /* StatLocalizationTests.swift */; };
 		82FD28D32A5791F39BF7AE3B /* DefaultTimerManagerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7C9DA0155B11DA56E6D4288 /* DefaultTimerManagerTests.swift */; };
+		8378260941A7B8C898A38234 /* DeviceCheckUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 735C0E9946F06F79DA332545 /* DeviceCheckUITests.swift */; };
 		8392A17E863974733BD6E906 /* NotificationChainBuilderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 211BDEDDD0D57A60FDCBCF4F /* NotificationChainBuilderTests.swift */; };
 		84666D3C498EACFC6A3B255B /* StoreKitReviewRequester.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC5BDA9EDBD7184C762F2AD7 /* StoreKitReviewRequester.swift */; };
 		84701434A5AC71D9271820D2 /* DebugStoreScreenshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 26906FD1FBF54E2B9DBCFD0D /* DebugStoreScreenshot.swift */; };
@@ -80,6 +81,7 @@
 		963EF4D63578A80E831E1348 /* AudioSystemVerificationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CABE061EA25A9493CEA2D71A /* AudioSystemVerificationTests.swift */; };
 		A0F8B41FF25A9A234027674B /* DateManagerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1793F220FD64429D9040D6C3 /* DateManagerTests.swift */; };
 		A261847CF0295A51052889F8 /* OnboardingGateTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7FBD5086205B41F0F0930480 /* OnboardingGateTests.swift */; };
+		A2F70D8A120CB6B7F79A6124 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 02F06299035B6CC042455B45 /* Foundation.framework */; };
 		A9CA2FC2436DDDF5F5C56540 /* StatChip.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3DE728E085DB687FAD037351 /* StatChip.swift */; };
 		AA4DC0FF04EDCB116B7E1601 /* DataPersistenceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5151B3410F58F7065CC50B28 /* DataPersistenceTests.swift */; };
 		AEC5B57D597861472035AAB8 /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2AFDEFDC3D18E25A6C17C7FA /* OnboardingView.swift */; };
@@ -114,6 +116,13 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
+		0B7D193195FCE0BCC05A79DF /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 3864B7C02494D81D00948ACA /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 3864B7C72494D81D00948ACA;
+			remoteInfo = LeafTimer;
+		};
 		3864B7DF2494D82300948ACA /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = 3864B7C02494D81D00948ACA /* Project object */;
@@ -126,6 +135,7 @@
 /* Begin PBXFileReference section */
 		002E049929760B4FF3A5ED68 /* NotificationScheduler.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = NotificationScheduler.swift; path = LeafTimer/Components/NotificationScheduler.swift; sourceTree = SOURCE_ROOT; };
 		011A26D8BCAD28F9B1BFECC1 /* TimerViewModelAccessibilityTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = TimerViewModelAccessibilityTests.swift; path = LeafTimerTests/TimerViewModelAccessibilityTests.swift; sourceTree = SOURCE_ROOT; };
+		02F06299035B6CC042455B45 /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
 		037C3033F9AEAEA675BC6C68 /* SettingsLocalizationTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = SettingsLocalizationTests.swift; path = LeafTimerTests/SettingsLocalizationTests.swift; sourceTree = SOURCE_ROOT; };
 		04E65C23351FCE212D54E81B /* TimerNotificationIntegrationTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = TimerNotificationIntegrationTests.swift; path = LeafTimerTests/TimerNotificationIntegrationTests.swift; sourceTree = SOURCE_ROOT; };
 		0C7BB13FEE55FA28FD1D9045 /* SessionStatsRepository.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = SessionStatsRepository.swift; path = LeafTimer/Components/SessionStatsRepository.swift; sourceTree = SOURCE_ROOT; };
@@ -186,6 +196,7 @@
 		58052409AAA0F0D30423F06C /* ResetSettingsSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ResetSettingsSection.swift; sourceTree = "<group>"; };
 		58244CEA56B1DE0F984F683A /* Pods-LeafTimerTests.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-LeafTimerTests.release.xcconfig"; path = "Target Support Files/Pods-LeafTimerTests/Pods-LeafTimerTests.release.xcconfig"; sourceTree = "<group>"; };
 		590C93D92F2E7D14E26F34BB /* DebugStoreScreenshotTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = DebugStoreScreenshotTests.swift; path = LeafTimerTests/DebugStoreScreenshotTests.swift; sourceTree = SOURCE_ROOT; };
+		5B5281DFA767BE00FFC88D89 /* LeafTimerUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = LeafTimerUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		5BFDCFCA9BA89831FE59428C /* SessionStatsLogicTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = SessionStatsLogicTests.swift; path = LeafTimerTests/SessionStatsLogicTests.swift; sourceTree = SOURCE_ROOT; };
 		5CDA4D2E08BDE624ACD7B469 /* SpySessionStatsRepository.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = SpySessionStatsRepository.swift; path = LeafTimerTests/SpySessionStatsRepository.swift; sourceTree = SOURCE_ROOT; };
 		64AE4C2BB7AD83317CA6AA51 /* AdaptiveLayoutTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = AdaptiveLayoutTests.swift; path = LeafTimerTests/AdaptiveLayoutTests.swift; sourceTree = SOURCE_ROOT; };
@@ -195,6 +206,7 @@
 		70A6985F541ACE9813FDE40C /* HistoryViewModelTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = HistoryViewModelTests.swift; path = LeafTimerTests/HistoryViewModelTests.swift; sourceTree = SOURCE_ROOT; };
 		727BFDDB48A2F26F01F43D02 /* PhaseReconcilerTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = PhaseReconcilerTests.swift; path = LeafTimerTests/PhaseReconcilerTests.swift; sourceTree = SOURCE_ROOT; };
 		7357CD442DB907774538B896 /* HistoryViewModel.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = HistoryViewModel.swift; path = LeafTimer/ViewModel/HistoryViewModel.swift; sourceTree = SOURCE_ROOT; };
+		735C0E9946F06F79DA332545 /* DeviceCheckUITests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = DeviceCheckUITests.swift; sourceTree = "<group>"; };
 		7503E9E6CE84FD81C67E11C5 /* AppColor.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = AppColor.swift; path = LeafTimer/Components/AppColor.swift; sourceTree = SOURCE_ROOT; };
 		778C7E3BFF5D30AEC8A30D91 /* AdsConsentServices.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = AdsConsentServices.swift; path = LeafTimer/Components/AdsConsentServices.swift; sourceTree = SOURCE_ROOT; };
 		7DAD93010F495D56669DB0F5 /* OnboardingLocalizationTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = OnboardingLocalizationTests.swift; path = LeafTimerTests/OnboardingLocalizationTests.swift; sourceTree = SOURCE_ROOT; };
@@ -255,6 +267,14 @@
 			buildActionMask = 2147483647;
 			files = (
 				8FCEACFA0C364E12D6C2EA03 /* Pods_LeafTimerTests.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		CB22C881C3206D8C35A007D0 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A2F70D8A120CB6B7F79A6124 /* Foundation.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -361,6 +381,7 @@
 				D2B254CEFABAFE7C4C9F1B38 /* Frameworks */,
 				3864B7CA2494D81D00948ACA /* LeafTimer */,
 				3864B7E12494D82300948ACA /* LeafTimerTests */,
+				C625439FB874CDB3B53716EE /* LeafTimerUITests */,
 				C130F0CB53CD327BD9CC537E /* Pods */,
 				3864B7C92494D81D00948ACA /* Products */,
 				D51DACE82E51C175006B8B3D /* GoogleService-Info.plist */,
@@ -373,6 +394,7 @@
 			children = (
 				3864B7C82494D81D00948ACA /* LeafTimer.app */,
 				3864B7DE2494D82300948ACA /* LeafTimerTests.xctest */,
+				5B5281DFA767BE00FFC88D89 /* LeafTimerUITests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -452,6 +474,14 @@
 			path = LeafTimerTests;
 			sourceTree = "<group>";
 		};
+		60A7B33041FD6F8A62C85E64 /* iOS */ = {
+			isa = PBXGroup;
+			children = (
+				02F06299035B6CC042455B45 /* Foundation.framework */,
+			);
+			name = iOS;
+			sourceTree = "<group>";
+		};
 		91003DEF4FA4F6528C6FD637 /* Settings */ = {
 			isa = PBXGroup;
 			children = (
@@ -474,9 +504,19 @@
 			path = Pods;
 			sourceTree = "<group>";
 		};
+		C625439FB874CDB3B53716EE /* LeafTimerUITests */ = {
+			isa = PBXGroup;
+			children = (
+				735C0E9946F06F79DA332545 /* DeviceCheckUITests.swift */,
+			);
+			name = LeafTimerUITests;
+			path = LeafTimerUITests;
+			sourceTree = "<group>";
+		};
 		D2B254CEFABAFE7C4C9F1B38 /* Frameworks */ = {
 			isa = PBXGroup;
 			children = (
+				60A7B33041FD6F8A62C85E64 /* iOS */,
 				A17C7491631569CCC5150105 /* Pods_LeafTimer.framework */,
 				1DDE2E67318AACEA8D89EF69 /* Pods_LeafTimerTests.framework */,
 			);
@@ -526,6 +566,24 @@
 			productReference = 3864B7DE2494D82300948ACA /* LeafTimerTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
 		};
+		FDA5E800663AF7602E5626CB /* LeafTimerUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 46891B4677BF5FA6A39DC4BD /* Build configuration list for PBXNativeTarget "LeafTimerUITests" */;
+			buildPhases = (
+				65F28C34156D0432FB60E113 /* Sources */,
+				CB22C881C3206D8C35A007D0 /* Frameworks */,
+				1798982FB2BB87842594F9B3 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				66BA5CB028C622B7728A3190 /* PBXTargetDependency */,
+			);
+			name = LeafTimerUITests;
+			productName = LeafTimerUITests;
+			productReference = 5B5281DFA767BE00FFC88D89 /* LeafTimerUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -541,6 +599,11 @@
 					};
 					3864B7DD2494D82300948ACA = {
 						CreatedOnToolsVersion = 11.5;
+						TestTargetID = 3864B7C72494D81D00948ACA;
+					};
+					FDA5E800663AF7602E5626CB = {
+						CreatedOnToolsVersion = 16.0;
+						DevelopmentTeam = UUD4WPFJTD;
 						TestTargetID = 3864B7C72494D81D00948ACA;
 					};
 				};
@@ -561,11 +624,19 @@
 			targets = (
 				3864B7C72494D81D00948ACA /* LeafTimer */,
 				3864B7DD2494D82300948ACA /* LeafTimerTests */,
+				FDA5E800663AF7602E5626CB /* LeafTimerUITests */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		1798982FB2BB87842594F9B3 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		3864B7C62494D81D00948ACA /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -797,6 +868,14 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		65F28C34156D0432FB60E113 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				8378260941A7B8C898A38234 /* DeviceCheckUITests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -804,6 +883,12 @@
 			isa = PBXTargetDependency;
 			target = 3864B7C72494D81D00948ACA /* LeafTimer */;
 			targetProxy = 3864B7DF2494D82300948ACA /* PBXContainerItemProxy */;
+		};
+		66BA5CB028C622B7728A3190 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			name = LeafTimer;
+			target = 3864B7C72494D81D00948ACA /* LeafTimer */;
+			targetProxy = 0B7D193195FCE0BCC05A79DF /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -838,6 +923,29 @@
 /* End PBXVariantGroup section */
 
 /* Begin XCBuildConfiguration section */
+		17E5C1F2842F6988D1BD7C3F /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = UUD4WPFJTD;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = jp.ema.LeafTimerUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.9;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = LeafTimer;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
 		3864B7F02494D82300948ACA /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -1052,6 +1160,28 @@
 			};
 			name = Release;
 		};
+		B600D88EA33F8F19F5D0794E /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = UUD4WPFJTD;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = jp.ema.LeafTimerUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.9;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = LeafTimer;
+			};
+			name = Debug;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -1078,6 +1208,15 @@
 			buildConfigurations = (
 				3864B7F62494D82300948ACA /* Debug */,
 				3864B7F72494D82300948ACA /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		46891B4677BF5FA6A39DC4BD /* Build configuration list for PBXNativeTarget "LeafTimerUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				17E5C1F2842F6988D1BD7C3F /* Release */,
+				B600D88EA33F8F19F5D0794E /* Debug */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
