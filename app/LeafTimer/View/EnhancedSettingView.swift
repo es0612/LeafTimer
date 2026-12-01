@@ -86,6 +86,7 @@ struct EnhancedSettingView: View {
                         dismiss()
                     }
                     .font(.callout.weight(.medium))
+                    .accessibilityIdentifier("settings.doneButton")
                 }
             }
             .onAppear {

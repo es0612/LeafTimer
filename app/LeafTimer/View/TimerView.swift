@@ -89,6 +89,7 @@ struct TimerView: View {
                             .minimumScaleFactor(0.8)
                             .foregroundColor(.primary.opacity(0.9))
                             .shadow(color: .gray, radius: 1, x: 1, y: 2)
+                            .accessibilityIdentifier("timer.remainingTime")
                             .padding(.bottom, 50)
                             .accessibilityLabel(NSLocalizedString("timer.a11y.remaining_time", comment: "Remaining time label"))
                             .accessibilityValue(timerViewModel.getAccessibilityTimeValue())
@@ -178,6 +179,7 @@ struct TimerView: View {
                                     .foregroundColor(.primary)
                             }
                             .accessibilityLabel(NSLocalizedString("timer.a11y.settings", comment: "Settings button"))
+                            .accessibilityIdentifier("timer.settingsButton")
                         }
                     }
                     .onAppear {
