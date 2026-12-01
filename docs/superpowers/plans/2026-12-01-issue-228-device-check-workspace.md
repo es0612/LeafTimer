@@ -22,7 +22,7 @@
 - UI テストのターゲット: 名前 `LeafTimerUITests`、productType `com.apple.product-type.bundle.ui-testing`、`PRODUCT_BUNDLE_IDENTIFIER = jp.ema.LeafTimerUITests`、`DEVELOPMENT_TEAM = UUD4WPFJTD`、`TEST_TARGET_NAME = LeafTimer`、Deployment target はアプリと同じ
 - 共有 scheme `LeafTimerDeviceChecks`（`app/LeafTimer.xcodeproj/xcshareddata/xcschemes/LeafTimerDeviceChecks.xcscheme`）: Build は `LeafTimer`、Test は `LeafTimerUITests` だけ。既存の scheme `LeafTimer` は変えない
 - UI テストの起動引数: `-hasSeenOnboarding YES -HideAds -AppleLanguages (ja) -AppleLocale ja_JP`（言語を ja に固定する。選ぶ文言は `30分`）
-- 許可のダイアログは「トラッキングしないように要求」「許可しない」側を押す（`addUIInterruptionMonitor` ＋ 起動直後の `app.tap()`）
+- 許可のダイアログは拒否側だけを押す。ATT の実際のボタン名は ja `アプリにトラッキングしないように要求`、en `Ask App Not to Track`（ほかは `許可しない` / `Don’t Allow`）。ダイアログは電話のシステム言語で出る（`-AppleLanguages` では変わらない）ので、述語で ja・en の両方に一致させる。位置での fallback は付けない。`addUIInterruptionMonitor` ＋ 起動直後に `timer.remainingTime` を押す（`app.tap()` は中央の START を押してしまう）
 - 基準（`c4005df`）: `make tests` は `Executed 286 tests, with 2 tests skipped and 0 failures`。UI テストはこの数に入れない
 - ビルドとテストは `cd /Users/shinya/workspace/claude/LeafTimer/app && …`。成否は `** TEST SUCCEEDED **` / `** BUILD SUCCEEDED **` の有無で見る（CLAUDE.md ルール 1）。subagent は Bash の timeout を 600000 にし、make を background で回さない
 

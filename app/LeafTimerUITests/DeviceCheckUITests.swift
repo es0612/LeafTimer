@@ -13,21 +13,26 @@ final class DeviceCheckUITests: XCTestCase {
             "-AppleLanguages", "(ja)", "-AppleLocale", "ja_JP"
         ]
         // ATT などのシステム許可ダイアログは「許可しない」側を押す
+        // 押すのは「拒否」側だけ。位置での fallback はしない（許可側が先頭のダイアログがあるため）
         addUIInterruptionMonitor(withDescription: "System permission") { alert in
-            for label in ["トラッキングしないように要求", "Ask App Not to Track", "許可しない", "Don’t Allow", "Don't Allow"] {
-                let button = alert.buttons[label]
-                if button.exists {
-                    button.tap()
-                    return true
-                }
+            let deny = NSPredicate(
+                format: "label CONTAINS %@ OR label CONTAINS %@ OR label IN %@",
+                "トラッキングしないように要求", "Not to Track",
+                ["許可しない", "Don\u{2019}t Allow", "Don't Allow"]
+            )
+            let button = alert.buttons.matching(deny).firstMatch
+            if button.exists {
+                button.tap()
+                return true
             }
             return false
         }
     }
 
-    /// 画面上端（ボタンの無い所）を押す。app.tap() は中央を押してタイマーを開始してしまう
-    private func tapSafeSpot() {
-        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.02)).tap()
+    /// 起動直後のダイアログを interruption monitor に処理させるため、残り時間の数字を押す。
+    /// 数字には操作が無く、START ボタンの外にある（app.tap() は中央の START を押してしまう）
+    private func tapRemainingTime() {
+        app.descendants(matching: .any)["timer.remainingTime"].firstMatch.tap()
     }
 
     private func attach(_ name: String) {
@@ -46,10 +51,13 @@ final class DeviceCheckUITests: XCTestCase {
     /// #223: 停止中に作業時間を変えると、残り時間がすぐ変わる
     func testChangingWorkTimeWhileStoppedUpdatesRemaining() {
         app.launch()
-        tapSafeSpot() // 起動直後に出るダイアログを interruption monitor に処理させる
+        tapRemainingTime()
         attach("1-launched")
         // 表示は 25:00。XCUITest の .value は読み上げ用の文字列（停止中は秒を省いた "25分"）
-        XCTAssertEqual(remainingTimeValue(), "25分")
+        XCTAssertEqual(
+            remainingTimeValue(), "25分",
+            "新品インストールが前提。前回の .dev アプリが残っていると設定が残って 25分 にならない"
+        )
 
         let settings = app.descendants(matching: .any)["timer.settingsButton"].firstMatch
         XCTAssertTrue(settings.waitForExistence(timeout: 15))
@@ -80,16 +88,24 @@ final class DeviceCheckUITests: XCTestCase {
         throw XCTSkip("Simulator には App Store が無い")
         #else
         app.launch()
-        tapSafeSpot()
+        tapRemainingTime()
         let settings = app.descendants(matching: .any)["timer.settingsButton"].firstMatch
         XCTAssertTrue(settings.waitForExistence(timeout: 15))
         settings.tap()
 
         let review = app.descendants(matching: .any)["settings.reviewAppButton"].firstMatch
-        if !review.waitForExistence(timeout: 5) {
+        var found = review.waitForExistence(timeout: 5) && review.isHittable
+        var swipes = 0
+        while !found && swipes < 4 {
             app.swipeUp()
+            swipes += 1
+            found = review.exists && review.isHittable
         }
-        XCTAssertTrue(review.waitForExistence(timeout: 10), "settings.reviewAppButton が見つからない")
+        if !found {
+            attach("review-button-not-found")
+            XCTFail("settings.reviewAppButton が押せる位置に出ない（スワイプ \(swipes) 回）")
+            return
+        }
         review.tap()
 
         let store = XCUIApplication(bundleIdentifier: "com.apple.AppStore")
