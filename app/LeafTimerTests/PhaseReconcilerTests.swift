@@ -105,9 +105,23 @@ final class PhaseReconcilerTests: XCTestCase {
         XCTAssertEqual(result.newEndDate, fourthBreakEnd)
     }
 
+    // 4 回目の作業を前面で終えた後の休憩中に離れ、休憩の終わりの後に戻る
+    func testStopsAtBreakEndWhenFourWorksAlreadyCounted() {
+        let end = base.addingTimeInterval(100)
+        let result = PhaseReconciler.reconcile(
+            endDate: end, breakState: true,
+            workDuration: work, breakDuration: brk,
+            now: end.addingTimeInterval(3600),
+            completedWorkSoFar: 4
+        )
+        XCTAssertTrue(result.stopped)
+        XCTAssertEqual(result.completedWorkEndDates, [])
+        XCTAssertEqual(result.newEndDate, end)
+    }
+
     func testDoesNotStopBeforeLimit() {
         let end = base.addingTimeInterval(600)
-        // 3 回目の休憩の終わりの 1 時間後 (4 回目の作業の途中)
+        // 3 回目の休憩の終わりの 1 分後 (4 回目の作業の途中)
         let thirdBreakEnd = end.addingTimeInterval(TimeInterval(3 * (work + brk) - work))
         let result = PhaseReconciler.reconcile(
             endDate: end, breakState: false,

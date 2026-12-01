@@ -289,6 +289,7 @@ final class TimerNotificationIntegrationTests: XCTestCase {
         let stopBefore = spyAudio.stopCallCount
         let startBefore = spyAudio.startCallCount
         let cancelBefore = spy.cancelAllCallCount
+        let vibrationBefore = spyAudio.vibrationCallCount
 
         switchPhase(vm, times: 1)
 
@@ -298,6 +299,7 @@ final class TimerNotificationIntegrationTests: XCTestCase {
         XCTAssertEqual(vm.currentTimeSecond, vm.fullTimeSecond)
         XCTAssertEqual(spyStats.recordSessionCallCount, 4)
         XCTAssertEqual(spyAudio.finishBreakCallCount, finishBreakBefore + 1)
+        XCTAssertEqual(spyAudio.vibrationCallCount, vibrationBefore + 1)
         XCTAssertEqual(spyAudio.stopCallCount, stopBefore)
         XCTAssertEqual(spyAudio.startCallCount, startBefore)
         XCTAssertEqual(spy.cancelAllCallCount, cancelBefore + 1)
@@ -397,6 +399,50 @@ final class TimerNotificationIntegrationTests: XCTestCase {
         XCTAssertEqual(spyStats.recordedTodays.count, 4)
         XCTAssertEqual(spyStats.recordedTodays.first, yesterdayKey)
         XCTAssertEqual(Array(spyStats.recordedTodays.dropFirst()), [String](repeating: todayKey, count: 3))
+    }
+
+    // 最後の休憩の途中で画面を消し、休憩の終わりの後に戻る: 5 回目の作業は数えず、音もバイブも増やさない
+    func testForegroundAfterFourthWorkDuringBreakStopsWithoutExtraRecord() {
+        let clock = FakeClock()
+        let (vm, _, spyStats, spyAudio) = makeViewModel(clock: clock)
+
+        vm.onPressedTimerButton()
+        switchPhase(vm, times: 7)
+        let finishBreakBefore = spyAudio.finishBreakCallCount
+        let vibrationBefore = spyAudio.vibrationCallCount
+
+        clock.advance(by: TimeInterval(vm.fullBreakTimeSecond + 3600))
+        vm.handleWillEnterForeground()
+
+        XCTAssertFalse(vm.executeState)
+        XCTAssertTrue(vm.autoStopped)
+        XCTAssertEqual(spyStats.recordSessionCallCount, 4)
+        XCTAssertEqual(spyAudio.finishBreakCallCount, finishBreakBefore)
+        XCTAssertEqual(spyAudio.vibrationCallCount, vibrationBefore)
+    }
+
+    // 金曜 20:00 にスタートして止め忘れ、2 日半後に戻る: 4 回とも金曜の記録だが、画面は今日の値 (連続 0・今日 0)
+    func testForegroundDaysLaterShowsTodaysValuesNotStoredStreak() throws {
+        let friday = try XCTUnwrap(Calendar.current.date(
+            byAdding: .day, value: -4, to: Calendar.current.startOfDay(for: Date())))
+        let fridayKey = DateManager.convertTimeToString(time: friday)
+        let clock = FakeClock(start: friday.addingTimeInterval(20 * 3600))
+        let (vm, _, spyStats, _) = makeViewModel(clock: clock)
+        spyStats.stubLoadResult = SessionStats(
+            dailyCount: [fridayKey: 4],
+            totalCount: 20,
+            currentStreak: 5,
+            longestStreak: 5,
+            lastSessionDate: fridayKey
+        )
+
+        vm.onPressedTimerButton()
+        clock.advance(by: 60 * 3600)
+        vm.handleWillEnterForeground()
+
+        XCTAssertEqual(spyStats.recordSessionCallCount, 4)
+        XCTAssertEqual(vm.currentStreak, 0, "最後の記録は 2 日以上前なので連続は途切れている")
+        XCTAssertEqual(vm.todaysCount, 0, "今日の回はまだ無い")
     }
 
     func testRescheduleAfterTwoWorksSchedulesRemainingOnly() {

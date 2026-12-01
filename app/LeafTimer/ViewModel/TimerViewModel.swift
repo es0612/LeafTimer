@@ -229,7 +229,7 @@ class TimerViewModel: ObservableObject {
         }
     }
 
-    // Issue #54: 現在の endDate / フェーズから先 3 往復分の通知チェーンを予約し直す
+    // Issue #54: 現在の endDate / フェーズから自動で止まる時点までの通知チェーンを予約し直す
     private func rescheduleNotifications() {
         guard executeState, let endDate else { return }
         let entries = NotificationChainBuilder.build(
@@ -355,7 +355,7 @@ class TimerViewModel: ObservableObject {
         // 画面の「今日 N」は今日のキーで読む (前日の回を一括で記録しても今日の値を出す)
         let today = DateManager.convertTimeToString(time: now())
         todaysCount = stats.dailyCount[today] ?? 0
-        currentStreak = stats.currentStreak
+        currentStreak = stats.streak(asOf: today)
         longestStreak = stats.longestStreak
 
         // Legacy: requestReviewIfNeeded が `totalPomodoroCount` 単独 key に依存しているため

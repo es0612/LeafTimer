@@ -102,6 +102,11 @@ final class NotificationChainBuilderTests: XCTestCase {
             for key in ["notification.autoStop.title", "notification.autoStop.body", "timer.autoStop.message"] {
                 XCTAssertNotEqual(localized(key, locale: locale), "<<missing>>", "\(locale): \(key)")
             }
+            for key in ["notification.autoStop.body", "timer.autoStop.message"] {
+                XCTAssertTrue(
+                    localized(key, locale: locale).contains(String(AutoStopPolicy.workLimit)),
+                    "\(locale): \(key) は上限の数を含む")
+            }
         }
     }
 }
