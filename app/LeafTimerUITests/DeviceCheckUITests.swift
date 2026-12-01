@@ -12,15 +12,9 @@ final class DeviceCheckUITests: XCTestCase {
             "-hasSeenOnboarding", "YES", "-HideAds",
             "-AppleLanguages", "(ja)", "-AppleLocale", "ja_JP"
         ]
-        // ATT などのシステム許可ダイアログは「許可しない」側を押す
-        // 押すのは「拒否」側だけ。位置での fallback はしない（許可側が先頭のダイアログがあるため）
+        // 保険（2 本目）。ATT などの許可ダイアログが操作中に出たら拒否側を押す
         addUIInterruptionMonitor(withDescription: "System permission") { alert in
-            let deny = NSPredicate(
-                format: "label CONTAINS %@ OR label CONTAINS %@ OR label IN %@",
-                "トラッキングしないように要求", "Not to Track",
-                ["許可しない", "Don\u{2019}t Allow", "Don't Allow"]
-            )
-            let button = alert.buttons.matching(deny).firstMatch
+            let button = alert.buttons.matching(Self.denyButtonPredicate).firstMatch
             if button.exists {
                 button.tap()
                 return true
@@ -29,7 +23,31 @@ final class DeviceCheckUITests: XCTestCase {
         }
     }
 
-    /// 起動直後のダイアログを interruption monitor に処理させるため、残り時間の数字を押す。
+    /// 押すのは「拒否」側だけ。位置での fallback はしない（許可側が先頭のダイアログがあるため）。
+    /// ATT の実ボタン名は ja `アプリにトラッキングしないように要求` / en `Ask App Not to Track`
+    private static let denyButtonPredicate = NSPredicate(
+        format: "label CONTAINS %@ OR label CONTAINS %@ OR label IN %@",
+        "トラッキングしないように要求", "Not to Track",
+        ["許可しない", "Don\u{2019}t Allow", "Don't Allow"]
+    )
+
+    /// 起動して、出ているシステムダイアログ（ATT）を SpringBoard 経由で拒否側に閉じる。
+    /// 実機では interruption monitor だけだと発火しなかった（#228 の実機実行）。
+    /// 10 秒待って出なければそのまま進む（Simulator では出ない）
+    private func launchAndDismissSystemAlert() {
+        app.launch()
+        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        let button = springboard.buttons.matching(Self.denyButtonPredicate).firstMatch
+        if button.waitForExistence(timeout: 10) {
+            button.tap()
+            let gone = NSPredicate(format: "exists == false")
+            let expectation = XCTNSPredicateExpectation(predicate: gone, object: button)
+            _ = XCTWaiter().wait(for: [expectation], timeout: 5)
+        }
+        attach("0-att-dismissed")
+    }
+
+    /// SpringBoard で閉じきれなかったダイアログを interruption monitor に処理させる 2 本目として、残り時間の数字を押す。
     /// 数字には操作が無く、START ボタンの外にある（app.tap() は中央の START を押してしまう）
     private func tapRemainingTime() {
         app.descendants(matching: .any)["timer.remainingTime"].firstMatch.tap()
@@ -50,7 +68,7 @@ final class DeviceCheckUITests: XCTestCase {
 
     /// #223: 停止中に作業時間を変えると、残り時間がすぐ変わる
     func testChangingWorkTimeWhileStoppedUpdatesRemaining() {
-        app.launch()
+        launchAndDismissSystemAlert()
         tapRemainingTime()
         attach("1-launched")
         // 表示は 25:00。XCUITest の .value は読み上げ用の文字列（停止中は秒を省いた "25分"）
@@ -87,7 +105,7 @@ final class DeviceCheckUITests: XCTestCase {
         #if targetEnvironment(simulator)
         throw XCTSkip("Simulator には App Store が無い")
         #else
-        app.launch()
+        launchAndDismissSystemAlert()
         tapRemainingTime()
         let settings = app.descendants(matching: .any)["timer.settingsButton"].firstMatch
         XCTAssertTrue(settings.waitForExistence(timeout: 15))
