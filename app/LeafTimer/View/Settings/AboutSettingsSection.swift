@@ -24,6 +24,7 @@ struct AboutSettingsSection: View {
                 }
                 .padding(.vertical, 8)
             }
+            .accessibilityIdentifier("settings.reviewAppButton")
         } header: {
             HStack {
                 Image(systemName: "star.circle.fill")

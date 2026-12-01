@@ -86,6 +86,7 @@
 		B242F79FF5F6E62F00EF36DA /* SessionStatsLogicTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5BFDCFCA9BA89831FE59428C /* SessionStatsLogicTests.swift */; };
 		B41DECA1FAE3E49A1549CAC7 /* ReviewRequestPolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = 33AD9A46E6707A632F42258D /* ReviewRequestPolicy.swift */; };
 		B70E83FDCE085D30BF9E8703 /* MockUserDefaultWrapper.swift in Sources */ = {isa = PBXBuildFile; fileRef = B135F8247048DD2B815AA60A /* MockUserDefaultWrapper.swift */; };
+		BBB804A3786AAFF14FCD75EE /* DeviceCheckIdentifierTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C9E126F368EB682ADA64E591 /* DeviceCheckIdentifierTests.swift */; };
 		BD6053872D5FAE53CF1D7F0E /* TimerNotificationIntegrationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 04E65C23351FCE212D54E81B /* TimerNotificationIntegrationTests.swift */; };
 		C1407F93645BA5CB0A1B0A20 /* ModernSettingViewSpec.swift in Sources */ = {isa = PBXBuildFile; fileRef = C8CB59B9BEDD027B3A0A624A /* ModernSettingViewSpec.swift */; };
 		C3C7B504F7E5FCED65EB7F84 /* DateKeyCalendarMigration.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2116DF094E69998D69B59C36 /* DateKeyCalendarMigration.swift */; };
@@ -215,6 +216,7 @@
 		BC834270486A881C8CB18CB4 /* SceneLifecycleTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = SceneLifecycleTests.swift; path = LeafTimerTests/SceneLifecycleTests.swift; sourceTree = SOURCE_ROOT; };
 		BE912C952D026937DFDDEC0D /* LocalizationTestSupportTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = LocalizationTestSupportTests.swift; path = LeafTimerTests/LocalizationTestSupportTests.swift; sourceTree = SOURCE_ROOT; };
 		C8CB59B9BEDD027B3A0A624A /* ModernSettingViewSpec.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModernSettingViewSpec.swift; sourceTree = "<group>"; };
+		C9E126F368EB682ADA64E591 /* DeviceCheckIdentifierTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = DeviceCheckIdentifierTests.swift; path = LeafTimerTests/DeviceCheckIdentifierTests.swift; sourceTree = SOURCE_ROOT; };
 		CABE061EA25A9493CEA2D71A /* AudioSystemVerificationTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = AudioSystemVerificationTests.swift; path = LeafTimerTests/AudioSystemVerificationTests.swift; sourceTree = SOURCE_ROOT; };
 		D51DACE82E51C175006B8B3D /* GoogleService-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
 		D51DACEA2E51C437006B8B3D /* Keys.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Keys.plist; sourceTree = "<group>"; };
@@ -410,6 +412,7 @@
 				1793F220FD64429D9040D6C3 /* DateManagerTests.swift */,
 				590C93D92F2E7D14E26F34BB /* DebugStoreScreenshotTests.swift */,
 				B7C9DA0155B11DA56E6D4288 /* DefaultTimerManagerTests.swift */,
+				C9E126F368EB682ADA64E591 /* DeviceCheckIdentifierTests.swift */,
 				E176D57E6ED7830F284CC7F0 /* GIFPlayerViewTests.swift */,
 				70A6985F541ACE9813FDE40C /* HistoryViewModelTests.swift */,
 				3864B7E42494D82300948ACA /* Info.plist */,
@@ -756,6 +759,7 @@
 				A0F8B41FF25A9A234027674B /* DateManagerTests.swift in Sources */,
 				FF6B3A32F30034B86B7EB847 /* DebugStoreScreenshotTests.swift in Sources */,
 				82FD28D32A5791F39BF7AE3B /* DefaultTimerManagerTests.swift in Sources */,
+				BBB804A3786AAFF14FCD75EE /* DeviceCheckIdentifierTests.swift in Sources */,
 				DFA99213C93B4A65B8D89363 /* GIFPlayerViewTests.swift in Sources */,
 				CF50496645D51CA09C4F1D85 /* HistoryViewModelTests.swift in Sources */,
 				27AC7EA43074765A7875051B /* KeyManagerSpec.swift in Sources */,

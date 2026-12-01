@@ -39,6 +39,7 @@ struct TimerSettingsSection: View {
                 .pickerStyle(.menu)
                 .labelsHidden()
                 .accessibilityLabel(NSLocalizedString("settings.working_time", comment: "Working time setting"))
+                .accessibilityIdentifier("settings.workingTimePicker")
             }
             .padding(.vertical, 4)
 
