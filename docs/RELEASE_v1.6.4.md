@@ -1,0 +1,37 @@
+# LeafTimer v1.6.4 リリースノート
+
+- ステータス: in-progress（2026-12-02 に ASC で 1.6.4 を作成し、What's New（ja / en）と build 63 を保存。再読み込みして読み戻し一致。審査への提出はまだ。下の「提出前に確かめること」が残っている）
+- 対象: MARKETING_VERSION 1.6.4（1.6.3 の配信後に `eb581cf` で上げた）。紐付けるビルドは build 63（PR #241 の merge `ef7385a` から Xcode Cloud の `Default` workflow が作成。Xcode 27.2 (27B52)。2026-12-02 に TestFlight で「提出準備完了」を確認）
+- 入力元: v1.6.3 タグ以降の merged PR のうちユーザーに見える変更（#234 = #224、#241 = #240）。#238（#228、実機確認用の UI テストのターゲット）と docs は載せない
+- `asc-submission-prep` skill が「What's New」節を ASC の「このバージョンの最新情報」に使う
+- 説明文・キーワード・プロモーション用テキストは、ja / en とも 1.6.3 の ASC の値が `docs/app-store-metadata.md` と一致（2026-12-02 に SHA-256 で比較）。年齢制限は 7 ステップとも回答済み（同日、閲覧専用で読んだ）
+
+## What's New
+
+### ja
+
+・休憩が終わったときにも、アラームが鳴るようにしました
+・作業を4回終えたあとの休憩が終わると、タイマーが自動で止まるようにしました
+・タイマーを止め忘れても、離れていた間の回数がまとめて「今日」に数えられないようにしました
+
+### en
+
+- The alarm now also sounds when a break ends
+- The timer now stops by itself when the break after your fourth focus session ends
+- If you leave the timer running, sessions are no longer all counted as "Today" when you come back
+
+## 提出前に確かめること
+
+`ios-device-check` の分け方: 見た目と実機での数字は Claude、耳で聞く項目と TestFlight でのインストールは人。
+
+| 項目 | 担当 | 状態 | 関連 |
+|---|---|---|---|
+| build 63 を TestFlight で入れ、iOS 27 の iPhone で起動する（提出するバイナリそのもの。手元の Xcode 26.6 のビルドでは代わりにならない） | 人（TestFlight のインストールは人の端末で行う） | 未 | #201, #228 |
+| アプリを開いたまま休憩が終わったとき、アラームが約 6 秒鳴り、同時に作業の音が始まる（作業 5 分・休憩 1 分で 6 分） | 人（耳で聞く） | 未 | #240 |
+| 背面で作業の音を流したまま作業 4 回の後の休憩の終わりで止まり、「止めました」の通知が届く（作業 5 分・休憩 1 分で 24 分） | Claude（ペアリング済みの iPhone で回せるかを先に確かめる。回せなければ人） | 未 | #224 |
+
+## 承認後にやること
+
+- `git tag -a v1.6.4 ef7385a` を push する
+- `MARKETING_VERSION` を 1.6.5 に上げる PR を出す（`release-version-bump-check`）
+- 配信後に確かめる: #240（耳）・#224（背面）・#231（AdMob の app-ads.txt）
