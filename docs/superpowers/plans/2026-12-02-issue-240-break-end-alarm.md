@@ -35,7 +35,7 @@
 2. 手で START を押したときは、鳴っているアラームが止まる（`start()` の回帰） → Task 1 の `testStartStillStopsRingingAlarm`（実装前から通る番人なので、mutation で RED を見る）
 3. #224 の自動停止（作業 4 回の後の休憩の終わり）では、作業の音を始めない → Task 1 で `testForegroundStopsAfterFourCycles` に `startAfterBreakCallCount` が増えないことを足す
 4. 背面から戻ったときの一括で自動停止したときも、作業の音を始めない → Task 1 で `testReconcileStopStartsNoAudioAndNoChain` に同じ assertion を足す
-5. 稼働中に設定画面から戻ると `readData()` が `start()` を呼ぶので、作業の開始から約 6 秒以内ならアラームが止まる → 設計どおりの既知の制限。テストは足さず、PR 本文に書く
+5. アラームが鳴っている約 6 秒の間に設定・履歴の画面から戻ると、`TimerView.onAppear` → `readData()` → `setUp()` がアラームのプレイヤーを作り直すため止まる（作業の終わりのアラームも同じ。前からの動きで、今回悪くなってはいない。final review で原因を `start()` から訂正）→ 既知の制限。テストは足さず、PR 本文に書く
 
 ---
 
