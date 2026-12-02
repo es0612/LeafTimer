@@ -4,6 +4,7 @@ import UIKit
 
 protocol AudioManager {
     func start()
+    func startAfterBreak()
     func stop()
     func finish()
     func finishBreak()
@@ -38,6 +39,12 @@ class DefaultAudioManager: AudioManager {
         activateAudioSessionIfNeeded()
         workingAudioPlayer?.play()
         stopAudioPlayer?.stop()
+    }
+
+    // 休憩の終わりのアラームを鳴らしたまま作業の音を始める (#240)。start() と違い stopAudioPlayer は止めない
+    func startAfterBreak() {
+        activateAudioSessionIfNeeded()
+        workingAudioPlayer?.play()
     }
 
     func stop() {

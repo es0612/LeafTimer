@@ -288,6 +288,7 @@ final class TimerNotificationIntegrationTests: XCTestCase {
         let finishBreakBefore = spyAudio.finishBreakCallCount
         let stopBefore = spyAudio.stopCallCount
         let startBefore = spyAudio.startCallCount
+        let startAfterBreakBefore = spyAudio.startAfterBreakCallCount
         let cancelBefore = spy.cancelAllCallCount
         let vibrationBefore = spyAudio.vibrationCallCount
 
@@ -302,6 +303,7 @@ final class TimerNotificationIntegrationTests: XCTestCase {
         XCTAssertEqual(spyAudio.vibrationCallCount, vibrationBefore + 1)
         XCTAssertEqual(spyAudio.stopCallCount, stopBefore)
         XCTAssertEqual(spyAudio.startCallCount, startBefore)
+        XCTAssertEqual(spyAudio.startAfterBreakCallCount, startAfterBreakBefore)
         XCTAssertEqual(spy.cancelAllCallCount, cancelBefore + 1)
     }
 
@@ -311,6 +313,7 @@ final class TimerNotificationIntegrationTests: XCTestCase {
 
         vm.onPressedTimerButton()
         let startBefore = spyAudio.startCallCount
+        let startAfterBreakBefore = spyAudio.startAfterBreakCallCount
         let chainsBefore = spy.scheduledChains.count
 
         clock.advance(by: 10 * 3600)
@@ -319,6 +322,7 @@ final class TimerNotificationIntegrationTests: XCTestCase {
         XCTAssertFalse(vm.executeState)
         XCTAssertTrue(vm.autoStopped)
         XCTAssertEqual(spyAudio.startCallCount, startBefore)
+        XCTAssertEqual(spyAudio.startAfterBreakCallCount, startAfterBreakBefore)
         XCTAssertEqual(spy.scheduledChains.count, chainsBefore)
     }
 
