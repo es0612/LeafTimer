@@ -250,3 +250,40 @@ class AudioSystemVerificationTests: XCTestCase {
         XCTAssertNoThrow(audioManager.finishBreak())
     }
 }
+
+// MARK: - 休憩の終わりのアラーム (#240)
+
+extension AudioSystemVerificationTests {
+    /// 休憩の終わりのアラーム (warning1.mp3) のプレイヤーを読む。DefaultAudioManager の private な stopAudioPlayer
+    private func alarmPlayer(of manager: DefaultAudioManager) -> AVAudioPlayer? {
+        Mirror(reflecting: manager).children.first { $0.label == "stopAudioPlayer" }?.value as? AVAudioPlayer
+    }
+
+    func testStartAfterBreakKeepsBreakAlarmPlaying() {
+        audioManager.setUp(workingSound: "rain1")
+
+        audioManager.finishBreak()
+        audioManager.startAfterBreak()
+
+        XCTAssertEqual(alarmPlayer(of: audioManager)?.isPlaying, true)
+    }
+
+    func testStartAfterBreakKeepsAlarmWithNoSound() {
+        audioManager.setUp(workingSound: "noSound")
+
+        audioManager.finishBreak()
+        audioManager.startAfterBreak()
+
+        XCTAssertEqual(alarmPlayer(of: audioManager)?.isPlaying, true)
+    }
+
+    // 手で START を押したときは、鳴っているアラームを止める (start() は変えない)
+    func testStartStillStopsRingingAlarm() {
+        audioManager.setUp(workingSound: "rain1")
+
+        audioManager.finishBreak()
+        audioManager.start()
+
+        XCTAssertEqual(alarmPlayer(of: audioManager)?.isPlaying, false)
+    }
+}

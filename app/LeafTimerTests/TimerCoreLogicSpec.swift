@@ -154,15 +154,17 @@ class TimerCoreLogicSpec: QuickSpec {
                     expect(spyStats.lastRecordedToday) == DateManager.getToday()
                 }
 
-                it("break から work への switch で audio.finishBreak() と audio.start() が走る") {
+                it("break から work への switch で finishBreak() の後に startAfterBreak() が走り、start() は呼ばれない") {
                     let (vm, _, spyAudio, _, _, _) = makeViewModel()
                     vm.breakState = true
+                    spyAudio.resetCalls()
 
                     vm.switchBreakState()
 
                     expect(vm.breakState) == false
-                    expect(spyAudio.finishBreakCallCount) == 1
-                    expect(spyAudio.startCallCount) == 1
+                    // #240: start() は鳴っている休憩の終わりのアラームを止めるので呼ばない
+                    expect(spyAudio.calls) == ["finishBreak", "startAfterBreak"]
+                    expect(spyAudio.startCallCount) == 0
                 }
             }
 

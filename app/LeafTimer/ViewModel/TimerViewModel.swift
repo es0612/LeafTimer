@@ -221,7 +221,7 @@ class TimerViewModel: ObservableObject {
         if breakState {
             breakState = false
             audioManager.finishBreak()
-            audioManager.start()
+            audioManager.startAfterBreak() // #240: start() だと鳴ったばかりのアラームを止める
         } else {
             breakState = true
             audioManager.finish()
