@@ -60,6 +60,8 @@ class DefaultAudioManager: AudioManager {
 
         // iOS 17: Ensure audio session is active for notification sound
         activateAudioSessionIfNeeded()
+        // #242: stop() は再生位置を戻さないので、毎回最初から鳴らす
+        stopAudioPlayer?.currentTime = 0
         stopAudioPlayer?.play()
     }
 
@@ -68,6 +70,8 @@ class DefaultAudioManager: AudioManager {
         
         // iOS 17: Ensure audio session is active for break completion notification
         activateAudioSessionIfNeeded()
+        // #242: stop() は再生位置を戻さないので、毎回最初から鳴らす
+        stopAudioPlayer?.currentTime = 0
         stopAudioPlayer?.play()
     }
 

@@ -3,21 +3,25 @@ import StoreKit
 import UIKit
 
 protocol ReviewRequesting {
-    @MainActor func requestReview()
+    /// 依頼できたら true。前面で操作できる scene が無く何もしなかったら false (#246)。
+    /// true でも、ダイアログを実際に出すかはシステムが決める
+    @MainActor @discardableResult func requestReview() -> Bool
     func openAppStoreReviewPage()
 }
 
 final class StoreKitReviewRequester: ReviewRequesting {
     @MainActor
-    func requestReview() {
+    @discardableResult
+    func requestReview() -> Bool {
         guard let scene = UIApplication.shared.connectedScenes
             .first(where: { $0.activationState == .foregroundActive }) as? UIWindowScene else {
-            return
+            return false
         }
         // Issue #70: SKStoreReviewController.requestReview(in:) は iOS 18 で deprecated。
         // deployment target が iOS 17 のため #available ガードなしで移行できる。
         // Issue #128: main thread 契約は protocol の @MainActor でコンパイル時検査される。
         AppStore.requestReview(in: scene)
+        return true
     }
 
     func openAppStoreReviewPage() {

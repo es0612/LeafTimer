@@ -243,7 +243,7 @@ class AudioSystemVerificationTests: XCTestCase {
 
         Thread.sleep(forTimeInterval: 0.1)
         audioManager.finishBreak() // Break completion alarm
-        audioManager.start() // Resume work
+        audioManager.startAfterBreak() // Resume work (#240 以降の流れ)
 
         // Then: Both completion alarms should behave consistently
         XCTAssertNoThrow(audioManager.finish())
@@ -285,5 +285,38 @@ extension AudioSystemVerificationTests {
         audioManager.start()
 
         XCTAssertEqual(alarmPlayer(of: audioManager)?.isPlaying, false)
+    }
+}
+
+// MARK: - STOP の後のアラームを最初から鳴らす (#242)
+
+extension AudioSystemVerificationTests {
+    // AVAudioPlayer.stop() は currentTime を戻さない。STOP の後の次のアラームが途中から鳴らないこと (2 周確かめる)
+    func testFinishRestartsAlarmFromBeginningAfterStop() {
+        audioManager.setUp(workingSound: "rain1")
+
+        for round in 1...2 {
+            audioManager.finish()
+            alarmPlayer(of: audioManager)?.currentTime = 1.0 // warning1.mp3 は約 1.42 秒
+            audioManager.stop()
+            audioManager.finish()
+
+            XCTAssertLessThan(alarmPlayer(of: audioManager)?.currentTime ?? 99, 0.5, "round \(round)")
+            audioManager.stop()
+        }
+    }
+
+    func testFinishBreakRestartsAlarmFromBeginningAfterStop() {
+        audioManager.setUp(workingSound: "rain1")
+
+        for round in 1...2 {
+            audioManager.finishBreak()
+            alarmPlayer(of: audioManager)?.currentTime = 1.0 // warning1.mp3 は約 1.42 秒
+            audioManager.stop()
+            audioManager.finishBreak()
+
+            XCTAssertLessThan(alarmPlayer(of: audioManager)?.currentTime ?? 99, 0.5, "round \(round)")
+            audioManager.stop()
+        }
     }
 }
