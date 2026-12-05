@@ -116,7 +116,8 @@ final class HistoryViewModelTests: XCTestCase {
         XCTAssertEqual(vm.today, "2026/05/28")
     }
 
-    // 画面の 7 列それぞれに、日付と回数の 1 つのラベルが付いている
+    // 画面の列 (ここでは stub の 2 日ぶん) それぞれに、日付と回数の 1 つのラベルが付いている。
+    // `.accessibilityElement(children: .ignore)` は ViewInspector 0.10.5 に読む API が無く、ここでは見張れない
     func testHistoryViewColumnsCarryDayAccessibilityLabels() throws {
         let spy = SpySessionStatsRepository()
         spy.stubRecentResult = [

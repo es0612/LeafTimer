@@ -20,8 +20,8 @@ class HistoryViewModel: ObservableObject {
         currentStreak = stats.streak(asOf: today)
         longestStreak = stats.longestStreak
         totalCount = stats.totalCount
-        last7Days = repository.recentDailyCounts(days: 7, endingAt: today)
         self.today = today
+        last7Days = repository.recentDailyCounts(days: 7, endingAt: today)
     }
 
     /// Issue #217: 過去 7 日グラフの 1 列ぶんの VoiceOver ラベル (「5月22日 金曜日、3 回」「Today, 1 session」)。
