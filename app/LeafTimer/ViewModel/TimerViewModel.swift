@@ -384,9 +384,11 @@ class TimerViewModel: ObservableObject {
         // (UIKit が main thread で post) の 2 経路のみで、常に main thread。
         // TimerViewModel 全体の actor 隔離は #69 (@Observable 移行) で行うため、
         // ここでは境界 1 箇所の assumeIsolated に留める。
-        MainActor.assumeIsolated {
+        let requested = MainActor.assumeIsolated {
             reviewRequester.requestReview()
         }
+        // #246: 前面で操作できる scene が無く依頼できなかった回は記録しない。次に前面で数えた回で依頼する
+        guard requested else { return }
         userDefaultWrapper.saveData(
             key: UserDefaultItem.lastReviewRequestedCount.rawValue,
             value: totalCount
