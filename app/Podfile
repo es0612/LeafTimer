@@ -18,6 +18,8 @@ target 'LeafTimer' do
     # 差だけで ModernTimerViewSpec の accessibility テスト 2 件の結果が反転した
     # 実例があるため (#73 / PR #150)、アップグレードを必ず明示的な Podfile 編集に
     # する。
+    # 0.10.3 → 0.10.5 は #248 (iOS 27.2 の Simulator で設定画面の識別子が
+    # 見つからない) のために上げた。iOS 26.5 / 27.2 とも 295 件 0 failures を確認。
     #
     # 注意: lock は万能ではない。引数なしの `bundle exec pod update` と
     # Podfile.lock の喪失は lock を無視して解決し直す
@@ -26,7 +28,7 @@ target 'LeafTimer' do
     # `bundle exec pod update <pod>` で行う。
     pod 'Quick', '~> 7.6'
     pod 'Nimble', '~> 13.7'
-    pod 'ViewInspector', '0.10.3'
+    pod 'ViewInspector', '0.10.5'
   end
 
 end

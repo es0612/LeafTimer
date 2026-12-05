@@ -49,7 +49,7 @@ CLAUDE.md ルール 26 / 27 / 28 / 29 / 43 の実体。各項目の事故経緯�
 ## テストフレームワークと test pod (ルール 43)
 
 - 新規テストは XCTest、View 構造の検証は ViewInspector。Quick/Nimble (`*Spec.swift`) は新規追加禁止・既存は据え置き (一括移行しない)。`OnboardingViewSpec` は既に XCTest。
-- ViewInspector 0.10.3 は `.environment(\.dynamicTypeSize, …)` を inspect する View の `@Environment` に届けられない (#224 で実測。注入しても AX5 のテストが RED のまま)。文字サイズで出し分ける条件は static 関数に出して関数をテストし (`StatChip.usesVerticalLayout` #113 / `TimerView.showsAutoStopNotice` #224)、View からその関数を呼ぶ 1 行は Simulator で見る (テストでは覆えない)。
-- `app/Podfile` の制約は 2 段構え: Quick `~> 7.6` / Nimble `~> 13.7` は major 越えだけを止める optimistic 制約。ViewInspector は strict pin `'0.10.3'` (patch 差だけで accessibility テストの結果が変わった実績があるため、patch も明示的な Podfile 編集にする)。
+- ViewInspector 0.10.3 は `.environment(\.dynamicTypeSize, …)` を inspect する View の `@Environment` に届けられない (#224 で実測。注入しても AX5 のテストが RED のまま。0.10.5 では未確認)。文字サイズで出し分ける条件は static 関数に出して関数をテストし (`StatChip.usesVerticalLayout` #113 / `TimerView.showsAutoStopNotice` #224)、View からその関数を呼ぶ 1 行は Simulator で見る (テストでは覆えない)。
+- `app/Podfile` の制約は 2 段構え: Quick `~> 7.6` / Nimble `~> 13.7` は major 越えだけを止める optimistic 制約。ViewInspector は strict pin `'0.10.5'` (patch 差だけで accessibility テストの結果が変わった実績があるため、patch も明示的な Podfile 編集にする)。0.10.3 は iOS 27.2 の Simulator で設定画面の識別子を「Possible blockers: AccessibilityImageLabel」で見つけられず、手元の `make tests` (`OS=latest` が 27.2 を選ぶ) だけが落ちた (#248)。上げたら 26.5 (CI) と 27.2 (手元) の両方で全件を回し、件数を CI と比べる。
 - `~>` は patch を固定しない (`~> 7.6` = `>= 7.6, < 8.0`)。Quick/Nimble の patch を止めているのは `Podfile.lock` だけ。
 - 引数なしの `bundle exec pod update` と `Podfile.lock` の喪失は lock を無視して解決し直す (`cocoapods-1.16.2/lib/cocoapods/installer/analyzer.rb:934-947` の `update_mode == :all` / `!lockfile` 分岐)。更新は必ず pod を名指しした `bundle exec pod update <pod>` で行う。

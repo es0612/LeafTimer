@@ -104,14 +104,14 @@ PODS:
     - CwlPreconditionTesting (~> 2.2.0)
   - PromisesObjC (2.4.0)
   - Quick (7.6.2)
-  - ViewInspector (0.10.3)
+  - ViewInspector (0.10.5)
 
 DEPENDENCIES:
   - Firebase/Analytics (~> 10.0)
   - Google-Mobile-Ads-SDK (~> 11.0)
   - Nimble (~> 13.7)
   - Quick (~> 7.6)
-  - ViewInspector (= 0.10.3)
+  - ViewInspector (= 0.10.5)
 
 SPEC REPOS:
   trunk:
@@ -154,8 +154,8 @@ SPEC CHECKSUMS:
   Nimble: 317d713c30c3336dd8571da1889f7ec3afc626e8
   PromisesObjC: f5707f49cb48b9636751c5b2e7d227e43fba9f47
   Quick: b8bec97cd4b9f21da0472d45580f763b801fc353
-  ViewInspector: 41ca945fbd364118b48113a8cf2b9fb528f581e0
+  ViewInspector: 98080230086e97353f5c0872918fae0e7aabe481
 
-PODFILE CHECKSUM: 2b82eee80ed7ce7490a294146ceb8398c0bfa8dc
+PODFILE CHECKSUM: 99fedc19817f0b49ad5ab7522b2e37e8f4401689
 
 COCOAPODS: 1.16.2
