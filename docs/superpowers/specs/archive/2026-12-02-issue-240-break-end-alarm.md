@@ -29,6 +29,7 @@
 - `AudioManager` に `startAfterBreak()` を足す。作業の音を鳴らし、アラームは止めない（音声セッションの有効化は `start()` と同じ）
 - `switchBreakState()` の休憩 → 作業は `finishBreak()` → `startAfterBreak()` にする
 - `start()` は変えない。手で START を押したとき・設定から戻ったとき・背面から戻ったときは、今どおりアラームを止める（Claude の判断）
+- 追記 (2026-12-05, #242): 「背面から戻ったとき」に `start()` が呼ばれるのはフェーズをまたいだときだけで、そのときアラームはもう鳴り終わっている。また `stop()` は再生位置を戻さない（Simulator で `currentTime` 1.0 のまま次の `play()` が続くのを実測）ため、#242 で `finish()` / `finishBreak()` の `play()` の前に `currentTime = 0` を入れた
 - 作業 4 回の後の自動停止（#224）は `finishBreak()` だけを呼ぶ今の形のまま
 
 ## 確かめ方
