@@ -33,5 +33,5 @@
 ## 承認後にやること
 
 - `git tag -a v1.6.4 ef7385a` を push する（2026-12-05 済み）
-- `MARKETING_VERSION` を 1.6.5 に上げる PR を出す（`release-version-bump-check`。2026-12-05 に `chore/bump-1.6.5` で PR を出した）
-- 配信後に確かめる: #240（耳）・#224（背面）・#231（AdMob の app-ads.txt）
+- `MARKETING_VERSION` を 1.6.5 に上げる PR を出す（`release-version-bump-check`。2026-12-05 に PR #247 で merge 済み）
+- 配信後に確かめる: #240（耳）・#224（背面）・#231（AdMob の app-ads.txt）。#231 は 2026-12-05 に「確認されました」を見て close。#224 は 12-05 の実機の 1 回目がテストのコードの不具合で結論なし（#224 のコメント）
