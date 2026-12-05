@@ -74,6 +74,10 @@ struct HistoryView: View {
                             .foregroundColor(.secondary)
                     }
                     .frame(maxWidth: .infinity)
+                    // Issue #217: 数字と日付を別々に読ませず、列ごとに「日付、回数」の 1 要素にする
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(HistoryViewModel.dayAccessibilityLabel(
+                        date: day.date, count: day.count, today: viewModel.today))
                 }
             }
             .padding(.horizontal)
