@@ -67,6 +67,11 @@
 "history.longest_streak" = "最長 %d 日";
 "history.total_sessions" = "累計 %d セッション";
 "history.last_7_days" = "過去 7 日";
+// Issue #217: 過去 7 日グラフの列ごとの読み上げ
+"history.a11y.today" = "今日";
+"history.a11y.count_one" = "%d 回";
+"history.a11y.count_other" = "%d 回";
+"history.a11y.day" = "%1$@、%2$@";
 
 // MARK: - Onboarding (Issue #4)
 "onboarding.welcome.title" = "LeafTimer へようこそ 🍃";
