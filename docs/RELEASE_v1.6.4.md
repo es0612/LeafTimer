@@ -1,6 +1,6 @@
 # LeafTimer v1.6.4 リリースノート
 
-- ステータス: validating（2026-12-02 14:34 ごろ build 63 で審査に提出。再読み込みしてサイドバーが「1.6.4 審査待ち」になったことを確認。下の 3 項目は PO の判断で確かめずに提出した。1.6.3 も同じ Xcode 27.2 のビルドで承認され、今回は起動の経路を変えていないため）
+- ステータス: validating（2026-12-03 05:11 JST に配信。iTunes lookup の `currentVersionReleaseDate` = 2026-12-02T20:11:10Z を 2026-12-05 に確認。残りは下の「配信後に確かめる」3 項目。提出時の記録: 2026-12-02 14:34 ごろ build 63 で審査に提出し、上の表の 3 項目は PO の判断で確かめずに提出した）
 - 対象: MARKETING_VERSION 1.6.4（1.6.3 の配信後に `eb581cf` で上げた）。紐付けるビルドは build 63（PR #241 の merge `ef7385a` から Xcode Cloud の `Default` workflow が作成。Xcode 27.2 (27B52)。2026-12-02 に TestFlight で「提出準備完了」を確認）
 - 入力元: v1.6.3 タグ以降の merged PR のうちユーザーに見える変更（#234 = #224、#241 = #240）。#238（#228、実機確認用の UI テストのターゲット）と docs は載せない
 - `asc-submission-prep` skill が「What's New」節を ASC の「このバージョンの最新情報」に使う
@@ -32,6 +32,6 @@
 
 ## 承認後にやること
 
-- `git tag -a v1.6.4 ef7385a` を push する
-- `MARKETING_VERSION` を 1.6.5 に上げる PR を出す（`release-version-bump-check`）
+- `git tag -a v1.6.4 ef7385a` を push する（2026-12-05 済み）
+- `MARKETING_VERSION` を 1.6.5 に上げる PR を出す（`release-version-bump-check`。2026-12-05 に `chore/bump-1.6.5` で PR を出した）
 - 配信後に確かめる: #240（耳）・#224（背面）・#231（AdMob の app-ads.txt）
