@@ -18,5 +18,6 @@ class MockReviewRequester: ReviewRequesting {
     func reset() {
         requestReviewCallCount = 0
         openAppStoreReviewPageCallCount = 0
+        requestReviewResult = true
     }
 }
