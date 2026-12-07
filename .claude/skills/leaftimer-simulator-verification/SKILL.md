@@ -56,3 +56,9 @@ CLAUDE.md ルール 12 / 30 / 31 / 32 / 42 の実体。汎用手順は global sk
 ## 既存デザインか回帰か (ルール 42)
 
 - レイアウト変更後のスクショで迷ったら、`docs/ver1_2/screen/` の旧ストア掲載スクショ (6.7 インチ / iPad 別) と突き合わせて判定する。ユーザー確認を挟まず即断できる。
+
+## 時間のかかる確認と、地域を切り替えるテスト
+
+- 背面で 4 回回すような 25 分の UI テスト（#224 の `device-check/issue-224` の `testBackgroundAutoStopAfterFourCycles`）は、`xcrun simctl bootstatus <UDID> -b` で Simulator を起動しきってから、1 台ずつ流す。作ったばかりの Simulator 2 台で同時に流したら、2 台とも `Early unexpected exit … signal kill before establishing connection` で中身に入る前に落ち、約 30 分を失った (2026-12-07 #235)。
+- 通知センターの中身はスクショや SpringBoard の読み取りより、一時的な `NSLog` で `getDeliveredNotifications` の ID を出し、`simctl spawn <UDID> log show --predicate 'eventMessage CONTAINS "<印>"'` で読む方が確か (#235 で master と修正版の差が出た。仕掛けはコミットしない)。
+- テストの中で `NSTimeZone.default` を変えても `TimeZone.current` は変わらない (iOS 27.2 の Simulator で `Asia/Tokyo` のままと実測)。本番コードは `TimeZone.current` を読むので、地域を変えたテストは formatter と暦に `timeZone` を直接入れ、テストの冒頭で効いているか (例: 夏時間の切り替えの時刻) を assert してから本題を確かめる。確かめないと空振りで通る (2026-12-07 #254)。
