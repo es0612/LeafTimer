@@ -1,13 +1,23 @@
 import Foundation
 import UserNotifications
 
-// Issue #54: UNUserNotificationCenter の thin wrapper。unit test 対象外
-// (Simulator 実地確認で代替。消す ID の一覧は static 関数にしてテストする)。identifier は固定 prefix + index
+// Issue #235: テストで通知センターを差し替えるための口。UNUserNotificationCenter はそのまま満たす
+protocol NotificationCenterProtocol: AnyObject {
+    func requestAuthorization(options: UNAuthorizationOptions, completionHandler: @escaping (Bool, Error?) -> Void)
+    func add(_ request: UNNotificationRequest, withCompletionHandler completionHandler: ((Error?) -> Void)?)
+    func removePendingNotificationRequests(withIdentifiers identifiers: [String])
+    func removeDeliveredNotifications(withIdentifiers identifiers: [String])
+}
+
+extension UNUserNotificationCenter: NotificationCenterProtocol {}
+
+// Issue #54: UNUserNotificationCenter の thin wrapper。通知が実際に出るかは Simulator で確かめ、
+// 何を予約し何を消すように頼むかは差し替えた center でテストする (Issue #235)。identifier は固定 prefix + index
 // (「止めました」だけ autoStopIdentifier) で、cancelAll は自分の予約分だけを削除する。
 class DefaultNotificationScheduler: NotificationScheduler {
-    private let center = UNUserNotificationCenter.current()
+    private let center: NotificationCenterProtocol
     private static let identifierPrefix = "jp.ema.LeafTimer.phase."
-    // 古い版が予約した 0〜5 も含む最長チェーン分の ID。cancelAll はこの一覧だけを使う
+    // 古い版が予約した 0〜5 も含む最長チェーン分の ID。予約の取り消しには autoStopIdentifier も足す
     static var allIdentifiers: [String] {
         (0..<NotificationChainBuilder.maxEntries).map { identifierPrefix + String($0) }
     }
@@ -27,6 +37,10 @@ class DefaultNotificationScheduler: NotificationScheduler {
         includingAutoStop ? allIdentifiers + [autoStopIdentifier] : allIdentifiers
     }
     private var didRequestAuthorization = false
+
+    init(center: NotificationCenterProtocol = UNUserNotificationCenter.current()) {
+        self.center = center
+    }
     // Issue #54 I-2: 許可応答前に scheduleChain された entries を保持し、
     // granted 後に自己完結で再予約する (add() の .notDetermined 未検証セマンティクスに依存しない)
     private var lastEntries: [NotificationEntry] = []

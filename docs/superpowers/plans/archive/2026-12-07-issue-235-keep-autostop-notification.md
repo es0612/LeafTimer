@@ -8,7 +8,7 @@
 
 **Tech Stack:** Swift / UserNotifications / XCTest
 
-**Spec:** `docs/superpowers/specs/2026-12-07-issue-235-keep-autostop-notification.md`
+**Spec:** `docs/superpowers/specs/archive/2026-12-07-issue-235-keep-autostop-notification.md`
 
 ## Global Constraints
 
