@@ -2,14 +2,29 @@ import Foundation
 import UserNotifications
 
 // Issue #54: UNUserNotificationCenter の thin wrapper。unit test 対象外
-// (Simulator 実地確認で代替)。identifier は固定 prefix + index で、
-// cancelAll は自分の予約分だけを削除する。
+// (Simulator 実地確認で代替。消す ID の一覧は static 関数にしてテストする)。identifier は固定 prefix + index
+// (「止めました」だけ autoStopIdentifier) で、cancelAll は自分の予約分だけを削除する。
 class DefaultNotificationScheduler: NotificationScheduler {
     private let center = UNUserNotificationCenter.current()
     private static let identifierPrefix = "jp.ema.LeafTimer.phase."
     // 古い版が予約した 0〜5 も含む最長チェーン分の ID。cancelAll はこの一覧だけを使う
     static var allIdentifiers: [String] {
         (0..<NotificationChainBuilder.maxEntries).map { identifierPrefix + String($0) }
+    }
+    // Issue #235: 「止めました」の通知だけ ID を分ける。止める処理 (cancelAll) で届いたものを消さず、
+    // 自動停止の後にアプリを開いても通知センターに止まった理由が残るようにする
+    static let autoStopIdentifier = "jp.ema.LeafTimer.autoStop"
+
+    static func identifier(for entry: NotificationEntry, at index: Int) -> String {
+        entry.titleKey == "notification.autoStop.title" ? autoStopIdentifier : identifierPrefix + String(index)
+    }
+
+    static var pendingIdentifiersToCancel: [String] {
+        allIdentifiers + [autoStopIdentifier]
+    }
+
+    static func deliveredIdentifiersToRemove(includingAutoStop: Bool) -> [String] {
+        includingAutoStop ? allIdentifiers + [autoStopIdentifier] : allIdentifiers
     }
     private var didRequestAuthorization = false
     // Issue #54 I-2: 許可応答前に scheduleChain された entries を保持し、
@@ -28,7 +43,8 @@ class DefaultNotificationScheduler: NotificationScheduler {
     }
 
     func scheduleChain(entries: [NotificationEntry]) {
-        cancelAll()
+        // 稼働中だけ呼ばれる。前の回の「止めました」も古い知らせなので消す (Issue #235)
+        removeAll(includingDeliveredAutoStop: true)
         lastEntries = entries
         addRequests(for: entries)
     }
@@ -47,7 +63,7 @@ class DefaultNotificationScheduler: NotificationScheduler {
                 timeInterval: interval, repeats: false
             )
             let request = UNNotificationRequest(
-                identifier: Self.identifierPrefix + String(index),
+                identifier: Self.identifier(for: entry, at: index),
                 content: content,
                 trigger: trigger
             )
@@ -60,14 +76,19 @@ class DefaultNotificationScheduler: NotificationScheduler {
         }
     }
 
+    // 手動 STOP・自動停止・起動時の掃除。届いた「止めました」は残す (Issue #235)
     func cancelAll() {
+        removeAll(includingDeliveredAutoStop: false)
+    }
+
+    private func removeAll(includingDeliveredAutoStop: Bool) {
         // Issue #120: 許可ダイアログ応答と Stop の交錯レースで completion が
         // 停止済みチェーンを復活させないよう、保持中 entries も同時に破棄する
         lastEntries = []
-        let identifiers = Self.allIdentifiers
-        center.removePendingNotificationRequests(withIdentifiers: identifiers)
-        // Issue #120 (M-1): 配送済みバナーも通知センターから掃除する。
-        // scheduleChain 経由でも呼ばれるため、再予約時に stale バナーが消えるのは意図した挙動
-        center.removeDeliveredNotifications(withIdentifiers: identifiers)
+        center.removePendingNotificationRequests(withIdentifiers: Self.pendingIdentifiersToCancel)
+        // Issue #120 (M-1): 配送済みバナーも通知センターから掃除する
+        center.removeDeliveredNotifications(
+            withIdentifiers: Self.deliveredIdentifiersToRemove(includingAutoStop: includingDeliveredAutoStop)
+        )
     }
 }

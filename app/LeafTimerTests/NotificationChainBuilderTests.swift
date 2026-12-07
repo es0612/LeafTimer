@@ -97,6 +97,37 @@ final class NotificationChainBuilderTests: XCTestCase {
         )
     }
 
+    // Issue #235: 「止めました」の通知だけ ID を分け、止める処理では届いたものを消さない
+    func testAutoStopEntryUsesItsOwnIdentifier() {
+        let date = Date(timeIntervalSince1970: 0)
+        let autoStop = NotificationEntry(
+            fireDate: date, titleKey: "notification.autoStop.title", bodyKey: "notification.autoStop.body")
+        let workEnd = NotificationEntry(
+            fireDate: date, titleKey: "notification.workEnd.title", bodyKey: "notification.workEnd.body")
+        XCTAssertEqual(DefaultNotificationScheduler.identifier(for: autoStop, at: 8), "jp.ema.LeafTimer.autoStop")
+        XCTAssertEqual(DefaultNotificationScheduler.identifier(for: workEnd, at: 0), "jp.ema.LeafTimer.phase.0")
+    }
+
+    func testPendingCancelIncludesAutoStop() {
+        XCTAssertEqual(
+            DefaultNotificationScheduler.pendingIdentifiersToCancel,
+            DefaultNotificationScheduler.allIdentifiers + ["jp.ema.LeafTimer.autoStop"]
+        )
+    }
+
+    func testStoppingKeepsDeliveredAutoStop() {
+        let ids = DefaultNotificationScheduler.deliveredIdentifiersToRemove(includingAutoStop: false)
+        XCTAssertEqual(ids, DefaultNotificationScheduler.allIdentifiers)
+        XCTAssertFalse(ids.contains("jp.ema.LeafTimer.autoStop"))
+    }
+
+    func testNextStartRemovesDeliveredAutoStop() {
+        XCTAssertTrue(
+            DefaultNotificationScheduler.deliveredIdentifiersToRemove(includingAutoStop: true)
+                .contains("jp.ema.LeafTimer.autoStop")
+        )
+    }
+
     func testAutoStopKeysExistInBothLanguages() {
         for locale in ["ja", "en"] {
             for key in ["notification.autoStop.title", "notification.autoStop.body", "timer.autoStop.message"] {
