@@ -68,7 +68,9 @@ class DefaultAudioManager: AudioManager {
     }
 
     func resumeWorkingSoundIfNeeded() {
-        guard shouldPlayWorkingSound else { return }
+        guard shouldPlayWorkingSound else {
+            return
+        }
         activateAudioSessionIfNeeded()
         workingAudioPlayer?.play()
     }
