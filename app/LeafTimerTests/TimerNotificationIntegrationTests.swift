@@ -473,3 +473,62 @@ final class TimerNotificationIntegrationTests: XCTestCase {
         XCTAssertEqual(chain?.first?.titleKey, "notification.autoStop.title")
     }
 }
+
+// MARK: - 前面に戻ったときに作業の音を鳴らし直す (#258)
+
+extension TimerNotificationIntegrationTests {
+    // 同じフェーズのまま戻る → 鳴らし直す入口だけを呼ぶ (start() はアラームを止めるので呼ばない)。2 回戻れば 2 回呼ぶ
+    func testForegroundWithoutCrossingResumesWorkingSound() {
+        let clock = FakeClock()
+        let (vm, _, _, spyAudio) = makeViewModel(clock: clock)
+
+        vm.onPressedTimerButton()
+        spyAudio.resetCalls()
+        clock.advance(by: 60)
+        vm.handleWillEnterForeground()
+        XCTAssertEqual(spyAudio.calls, ["resumeWorkingSoundIfNeeded"])
+
+        clock.advance(by: 60)
+        vm.handleWillEnterForeground()
+        XCTAssertEqual(spyAudio.calls, ["resumeWorkingSoundIfNeeded", "resumeWorkingSoundIfNeeded"])
+    }
+
+    // 止まっているときは呼ばない
+    func testForegroundWhileStoppedDoesNotResumeWorkingSound() {
+        let clock = FakeClock()
+        let (vm, _, _, spyAudio) = makeViewModel(clock: clock)
+
+        clock.advance(by: 3600)
+        vm.handleWillEnterForeground()
+
+        XCTAssertEqual(spyAudio.resumeWorkingSoundCallCount, 0)
+    }
+
+    // フェーズをまたいで戻ったときは、今までどおり stop / start の張り直しだけ
+    func testForegroundAfterWorkEndDoesNotCallResume() {
+        let clock = FakeClock()
+        let (vm, _, _, spyAudio) = makeViewModel(clock: clock)
+
+        vm.onPressedTimerButton()
+        spyAudio.resetCalls()
+        clock.advance(by: TimeInterval(vm.fullTimeSecond + 10))
+        vm.handleWillEnterForeground()
+
+        XCTAssertEqual(spyAudio.calls, ["stop"])
+    }
+
+    // 作業中に離れ、戻ったら自動停止していた → 音の管理にも止めたことを伝える
+    // (伝えないと「鳴らしているはず」が残り、止まっているのに割り込みの終わりで作業の音が鳴る)
+    func testForegroundAutoStopTellsAudioManagerToStop() {
+        let clock = FakeClock()
+        let (vm, _, _, spyAudio) = makeViewModel(clock: clock)
+
+        vm.onPressedTimerButton()
+        spyAudio.resetCalls()
+        clock.advance(by: 10 * 3600)
+        vm.handleWillEnterForeground()
+
+        XCTAssertTrue(vm.autoStopped)
+        XCTAssertEqual(spyAudio.calls, ["stop"])
+    }
+}

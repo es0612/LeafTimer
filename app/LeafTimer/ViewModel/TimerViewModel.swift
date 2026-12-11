@@ -277,6 +277,8 @@ class TimerViewModel: ObservableObject {
         let crossed = result.completedWorkCount > 0 || result.breakState != breakState || result.stopped
         guard crossed else {
             currentTimeSecond = result.remainingSeconds
+            // #258: 割り込みで止まった作業の音を鳴らし直す。休憩中は AudioManager 側のフラグで鳴らない
+            audioManager.resumeWorkingSoundIfNeeded()
             return
         }
 
@@ -287,6 +289,8 @@ class TimerViewModel: ObservableObject {
 
         // 背面で最後の通知が届いているので、音・バイブは鳴らさず止める
         if result.stopped {
+            // #258: 鳴らすものは無いが、AudioManager の「作業の音を鳴らしているはず」を下ろす
+            audioManager.stop()
             autoStop()
             return
         }

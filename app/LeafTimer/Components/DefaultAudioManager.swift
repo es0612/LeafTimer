@@ -10,6 +10,8 @@ protocol AudioManager {
     func finishBreak()
     func vibration()
     func setUp(workingSound: String)
+    /// 作業の音を鳴らしているはずのときだけ鳴らし直す (#258)。アラームには触らない
+    func resumeWorkingSoundIfNeeded()
 }
 
 /// Modern iOS 17 optimized audio manager with improved session management and energy efficiency
@@ -17,9 +19,15 @@ class DefaultAudioManager: AudioManager {
     private var stopAudioPlayer: AVAudioPlayer?
     private var workingAudioPlayer: AVAudioPlayer?
     private let audioSession = AVAudioSession.sharedInstance()
+    private let notificationCenter: NotificationCenter
+    private var interruptionObserver: NSObjectProtocol?
+    /// 作業の音を鳴らしているはずか (#258)。割り込みで OS に止められた後、鳴らし直すかの判断に使う
+    private var shouldPlayWorkingSound = false
 
-    init() {
+    init(notificationCenter: NotificationCenter = .default) {
+        self.notificationCenter = notificationCenter
         setupAudioSession()
+        observeInterruptions()
     }
 
     // iOS 17: Optimize audio session for background timer app
@@ -34,7 +42,41 @@ class DefaultAudioManager: AudioManager {
         }
     }
 
+    // #258: 電話・Siri・アラームなどの割り込みが終わったら、作業の音を鳴らし直す。
+    // 通知はメインスレッドで届くので、その場で処理する (queue: nil)
+    private func observeInterruptions() {
+        interruptionObserver = notificationCenter.addObserver(
+            forName: AVAudioSession.interruptionNotification,
+            object: audioSession,
+            queue: nil
+        ) { [weak self] notification in
+            self?.handleInterruption(notification)
+        }
+    }
+
+    private func handleInterruption(_ notification: Notification) {
+        guard let userInfo = notification.userInfo,
+              let typeValue = userInfo[AVAudioSessionInterruptionTypeKey] as? UInt,
+              AVAudioSession.InterruptionType(rawValue: typeValue) == .ended,
+              let optionsValue = userInfo[AVAudioSessionInterruptionOptionKey] as? UInt,
+              AVAudioSession.InterruptionOptions(rawValue: optionsValue).contains(.shouldResume)
+        else {
+            // 始まり (.began) と、「再開してよい」の無い終わりでは自動で鳴らさない
+            return
+        }
+        resumeWorkingSoundIfNeeded()
+    }
+
+    func resumeWorkingSoundIfNeeded() {
+        guard shouldPlayWorkingSound else {
+            return
+        }
+        activateAudioSessionIfNeeded()
+        workingAudioPlayer?.play()
+    }
+
     func start() {
+        shouldPlayWorkingSound = true
         // iOS 17: Ensure audio session is active before playback
         activateAudioSessionIfNeeded()
         workingAudioPlayer?.play()
@@ -43,11 +85,13 @@ class DefaultAudioManager: AudioManager {
 
     // 休憩の終わりのアラームを鳴らしたまま作業の音を始める (#240)。start() と違い stopAudioPlayer は止めない
     func startAfterBreak() {
+        shouldPlayWorkingSound = true
         activateAudioSessionIfNeeded()
         workingAudioPlayer?.play()
     }
 
     func stop() {
+        shouldPlayWorkingSound = false
         workingAudioPlayer?.stop()
         stopAudioPlayer?.stop()
 
@@ -56,6 +100,7 @@ class DefaultAudioManager: AudioManager {
     }
 
     func finish() {
+        shouldPlayWorkingSound = false
         workingAudioPlayer?.stop()
 
         // iOS 17: Ensure audio session is active for notification sound
@@ -66,6 +111,7 @@ class DefaultAudioManager: AudioManager {
     }
 
     func finishBreak() {
+        shouldPlayWorkingSound = false
         workingAudioPlayer?.stop()
         
         // iOS 17: Ensure audio session is active for break completion notification
@@ -153,6 +199,9 @@ class DefaultAudioManager: AudioManager {
 
     // iOS 17: Proper cleanup for memory management
     deinit {
+        if let interruptionObserver {
+            notificationCenter.removeObserver(interruptionObserver)
+        }
         stop()
         do {
             try audioSession.setActive(false, options: [.notifyOthersOnDeactivation])
