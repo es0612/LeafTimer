@@ -8,7 +8,7 @@
 
 **Tech Stack:** Swift / AVFAudio (`AVAudioSession.interruptionNotification`) / XCTest
 
-**Spec:** `docs/superpowers/specs/2026-12-11-issue-258-audio-interruption-resume.md`（Task 3 で `archive/` へ移す）
+**Spec:** `docs/superpowers/specs/archive/2026-12-11-issue-258-audio-interruption-resume.md`
 
 ## Global Constraints
 
@@ -19,6 +19,7 @@
 - ビルド・テストは `cd /Users/shinya/workspace/claude/LeafTimer/app &&` を前置し、`** TEST SUCCEEDED **` の存在と `** TEST FAILED **` の不在で判定（CLAUDE.md ルール 1）
 - 他リポの xcodebuild が `iPhone 17` を使っているので、専用の Simulator で回す: `SIMULATOR=leaftimer-258-iphone17`（iOS 27.2）。Simulator を kill しない
 - 件数の基準: 直す前の master のテスト件数を B とする（Task 1 の Step 0 で実測して、この行の下に書き足す）。件数が「B + 足した件数」と違ったら止めて報告する
+  - 実測 (2026-12-11): B = 309 件（2 件 skipped・失敗 0）。Task 1 の後 317 件、Task 2 の後 320 件
 - PR 本文は `Refs #258`（`Closes` にしない。受け入れは実機の耳の確認で、merge の後になる）
 
 ## Review Focus
