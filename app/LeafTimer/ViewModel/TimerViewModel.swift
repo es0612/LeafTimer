@@ -277,6 +277,8 @@ class TimerViewModel: ObservableObject {
         let crossed = result.completedWorkCount > 0 || result.breakState != breakState || result.stopped
         guard crossed else {
             currentTimeSecond = result.remainingSeconds
+            // #258: 割り込みで止まった作業の音を鳴らし直す。休憩中は AudioManager 側のフラグで鳴らない
+            audioManager.resumeWorkingSoundIfNeeded()
             return
         }
 
