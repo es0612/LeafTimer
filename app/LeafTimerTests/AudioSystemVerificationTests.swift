@@ -369,10 +369,11 @@ extension AudioSystemVerificationTests {
         XCTAssertEqual(workingPlayer(of: manager)?.isPlaying, true)
     }
 
+    // 始まり (.began) では、「再開してよい」が付いていても鳴らさない (種類の確認で止まる)
     func testInterruptionBeganDoesNotRestartWorkingSound() {
         let (manager, center) = makeInterruptedManager()
 
-        postInterruption(to: center, type: .began)
+        postInterruption(to: center, type: .began, options: [.shouldResume])
 
         XCTAssertEqual(workingPlayer(of: manager)?.isPlaying, false)
     }
@@ -430,10 +431,25 @@ extension AudioSystemVerificationTests {
         XCTAssertEqual(workingPlayer(of: manager)?.isPlaying, true, "STOP → START の後")
     }
 
+    // 音なしの設定ではプレイヤーが無い。鳴らし直しの経路を通っても落ちないことだけを見る (落ちればテストの実行が止まる)
     func testInterruptionEndedWithNoSoundDoesNotCrash() {
         let (manager, center) = makeInterruptedManager(sound: "noSound")
 
-        XCTAssertNoThrow(postInterruption(to: center, type: .ended, options: [.shouldResume]))
+        postInterruption(to: center, type: .ended, options: [.shouldResume])
+
         XCTAssertNil(workingPlayer(of: manager))
+    }
+
+    // 本番と同じ引数なしの init は NotificationCenter.default を購読する (SceneDelegate の配線)
+    func testDefaultInitObservesDefaultNotificationCenter() {
+        let manager = DefaultAudioManager()
+        manager.setUp(workingSound: "rain1")
+        manager.start()
+        workingPlayer(of: manager)?.pause()
+
+        postInterruption(to: .default, type: .ended, options: [.shouldResume])
+
+        XCTAssertEqual(workingPlayer(of: manager)?.isPlaying, true)
+        manager.stop()
     }
 }

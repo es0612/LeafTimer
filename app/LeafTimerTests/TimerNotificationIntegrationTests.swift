@@ -516,4 +516,19 @@ extension TimerNotificationIntegrationTests {
 
         XCTAssertEqual(spyAudio.calls, ["stop"])
     }
+
+    // 作業中に離れ、戻ったら自動停止していた → 音の管理にも止めたことを伝える
+    // (伝えないと「鳴らしているはず」が残り、止まっているのに割り込みの終わりで作業の音が鳴る)
+    func testForegroundAutoStopTellsAudioManagerToStop() {
+        let clock = FakeClock()
+        let (vm, _, _, spyAudio) = makeViewModel(clock: clock)
+
+        vm.onPressedTimerButton()
+        spyAudio.resetCalls()
+        clock.advance(by: 10 * 3600)
+        vm.handleWillEnterForeground()
+
+        XCTAssertTrue(vm.autoStopped)
+        XCTAssertEqual(spyAudio.calls, ["stop"])
+    }
 }

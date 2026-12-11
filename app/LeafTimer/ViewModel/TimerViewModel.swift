@@ -289,6 +289,8 @@ class TimerViewModel: ObservableObject {
 
         // 背面で最後の通知が届いているので、音・バイブは鳴らさず止める
         if result.stopped {
+            // #258: 鳴らすものは無いが、AudioManager の「作業の音を鳴らしているはず」を下ろす
+            audioManager.stop()
             autoStop()
             return
         }
