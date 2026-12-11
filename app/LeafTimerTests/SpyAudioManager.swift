@@ -10,6 +10,7 @@ class SpyAudioManager: AudioManager {
     private(set) var finishBreakCallCount = 0
     private(set) var startAfterBreakCallCount = 0
     private(set) var vibrationCallCount = 0
+    private(set) var resumeWorkingSoundCallCount = 0
 
     private(set) var lastWorkingSound: String?
 
@@ -54,6 +55,11 @@ class SpyAudioManager: AudioManager {
         vibrationCallCount += 1
     }
 
+    func resumeWorkingSoundIfNeeded() {
+        calls.append("resumeWorkingSoundIfNeeded")
+        resumeWorkingSoundCallCount += 1
+    }
+
     // MARK: - Helper Methods for Testing
 
     func reset() {
@@ -64,6 +70,7 @@ class SpyAudioManager: AudioManager {
         finishBreakCallCount = 0
         vibrationCallCount = 0
         startAfterBreakCallCount = 0
+        resumeWorkingSoundCallCount = 0
         lastWorkingSound = nil
         resetCalls()
     }

@@ -320,3 +320,120 @@ extension AudioSystemVerificationTests {
         }
     }
 }
+
+// MARK: - 割り込みの後に作業の音を鳴らし直す (#258)
+
+extension AudioSystemVerificationTests {
+    private func workingPlayer(of manager: DefaultAudioManager) -> AVAudioPlayer? {
+        Mirror(reflecting: manager).children.first { $0.label == "workingAudioPlayer" }?.value as? AVAudioPlayer
+    }
+
+    /// 注入した NotificationCenter に、OS と同じ形の割り込みの通知を流す
+    private func postInterruption(
+        to center: NotificationCenter,
+        type: AVAudioSession.InterruptionType,
+        options: AVAudioSession.InterruptionOptions? = nil
+    ) {
+        var userInfo: [AnyHashable: Any] = [AVAudioSessionInterruptionTypeKey: type.rawValue]
+        if let options { userInfo[AVAudioSessionInterruptionOptionKey] = options.rawValue }
+        center.post(name: AVAudioSession.interruptionNotification, object: AVAudioSession.sharedInstance(), userInfo: userInfo)
+    }
+
+    /// 作業の音を鳴らし、OS の割り込みに見立ててプレイヤーを pause した状態を作る
+    private func makeInterruptedManager(sound: String = "rain1") -> (DefaultAudioManager, NotificationCenter) {
+        let center = NotificationCenter()
+        let manager = DefaultAudioManager(notificationCenter: center)
+        manager.setUp(workingSound: sound)
+        manager.start()
+        workingPlayer(of: manager)?.pause()
+        return (manager, center)
+    }
+
+    func testInterruptionEndedWithShouldResumeRestartsWorkingSound() {
+        let (manager, center) = makeInterruptedManager()
+        XCTAssertEqual(workingPlayer(of: manager)?.isPlaying, false) // 前提: 割り込みで止まっている
+
+        postInterruption(to: center, type: .ended, options: [.shouldResume])
+
+        XCTAssertEqual(workingPlayer(of: manager)?.isPlaying, true)
+    }
+
+    // 「再開してよい」が無ければ自動では鳴らさない。アプリを開いたとき (resumeWorkingSoundIfNeeded) に鳴る
+    func testInterruptionEndedWithoutShouldResumeStaysSilentUntilResumeIsCalled() {
+        let (manager, center) = makeInterruptedManager()
+
+        postInterruption(to: center, type: .ended, options: [])
+        XCTAssertEqual(workingPlayer(of: manager)?.isPlaying, false)
+
+        manager.resumeWorkingSoundIfNeeded()
+        XCTAssertEqual(workingPlayer(of: manager)?.isPlaying, true)
+    }
+
+    func testInterruptionBeganDoesNotRestartWorkingSound() {
+        let (manager, center) = makeInterruptedManager()
+
+        postInterruption(to: center, type: .began)
+
+        XCTAssertEqual(workingPlayer(of: manager)?.isPlaying, false)
+    }
+
+    func testInterruptionEndedAfterStopDoesNotRestartWorkingSound() {
+        let (manager, center) = makeInterruptedManager()
+        manager.stop()
+
+        postInterruption(to: center, type: .ended, options: [.shouldResume])
+        manager.resumeWorkingSoundIfNeeded()
+
+        XCTAssertEqual(workingPlayer(of: manager)?.isPlaying, false)
+    }
+
+    // 作業の終わり (finish)・休憩に入った後 (finishBreak だけ) は鳴らさない
+    func testInterruptionEndedAfterFinishDoesNotRestartWorkingSound() {
+        for endPhase in ["finish", "finishBreak"] {
+            let (manager, center) = makeInterruptedManager()
+            if endPhase == "finish" { manager.finish() } else { manager.finishBreak() }
+
+            postInterruption(to: center, type: .ended, options: [.shouldResume])
+            manager.resumeWorkingSoundIfNeeded()
+
+            XCTAssertEqual(workingPlayer(of: manager)?.isPlaying, false, endPhase)
+        }
+    }
+
+    // 休憩明けのアラームを止めずに、作業の音だけ鳴らし直す (#240 を壊さない)
+    func testResumeAfterBreakKeepsBreakAlarmPlaying() {
+        let manager = DefaultAudioManager(notificationCenter: NotificationCenter())
+        manager.setUp(workingSound: "rain1")
+        manager.finishBreak()
+        manager.startAfterBreak()
+        workingPlayer(of: manager)?.pause()
+
+        manager.resumeWorkingSoundIfNeeded()
+
+        XCTAssertEqual(workingPlayer(of: manager)?.isPlaying, true)
+        XCTAssertEqual(alarmPlayer(of: manager)?.isPlaying, true)
+    }
+
+    // 2 周目。割り込みが 2 回続いても、STOP → START の後でも戻る
+    func testSecondInterruptionAndRestartedRunAlsoResume() {
+        let (manager, center) = makeInterruptedManager()
+
+        postInterruption(to: center, type: .ended, options: [.shouldResume])
+        workingPlayer(of: manager)?.pause()
+        postInterruption(to: center, type: .ended, options: [.shouldResume])
+        XCTAssertEqual(workingPlayer(of: manager)?.isPlaying, true, "2 回目の割り込み")
+
+        manager.stop()
+        manager.start()
+        workingPlayer(of: manager)?.pause()
+        postInterruption(to: center, type: .ended, options: [.shouldResume])
+        XCTAssertEqual(workingPlayer(of: manager)?.isPlaying, true, "STOP → START の後")
+    }
+
+    func testInterruptionEndedWithNoSoundDoesNotCrash() {
+        let (manager, center) = makeInterruptedManager(sound: "noSound")
+
+        XCTAssertNoThrow(postInterruption(to: center, type: .ended, options: [.shouldResume]))
+        XCTAssertNil(workingPlayer(of: manager))
+    }
+}
