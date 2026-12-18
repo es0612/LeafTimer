@@ -189,12 +189,17 @@ class AudioSystemVerificationTests: XCTestCase {
         XCTAssertNoThrow(audioManager.stop())
     }
 
-    func testModernHapticFeedback() {
-        // When: Using vibration on iOS 17+
-        // Then: Should use modern haptic feedback APIs
-        if #available(iOS 17.0, *) {
-            XCTAssertNoThrow(audioManager.vibration(), "Should use modern haptic feedback on iOS 17+")
-        }
+    // #263: 終わりの合図は振動 (kSystemSoundID_Vibrate) を 1 回鳴らす。軽い触覚に戻すと落ちる
+    func testVibrationPlaysSystemVibrateOnce() {
+        var played: [SystemSoundID] = []
+        let manager = DefaultAudioManager(
+            notificationCenter: NotificationCenter(),
+            playAlertSound: { played.append($0) }
+        )
+
+        manager.vibration()
+
+        XCTAssertEqual(played, [SystemSoundID(kSystemSoundID_Vibrate)])
     }
 
     // MARK: - 統合テスト

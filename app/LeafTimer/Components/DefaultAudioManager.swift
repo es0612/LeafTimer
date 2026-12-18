@@ -1,6 +1,5 @@
 import AVFoundation
 import Foundation
-import UIKit
 
 protocol AudioManager {
     func start()
@@ -24,8 +23,15 @@ class DefaultAudioManager: AudioManager {
     /// 作業の音を鳴らしているはずか (#258)。割り込みで OS に止められた後、鳴らし直すかの判断に使う
     private var shouldPlayWorkingSound = false
 
-    init(notificationCenter: NotificationCenter = .default) {
+    /// 終わりの振動を鳴らす関数 (#263)。テストでは記録用の関数を渡す
+    private let playAlertSound: (SystemSoundID) -> Void
+
+    init(
+        notificationCenter: NotificationCenter = .default,
+        playAlertSound: @escaping (SystemSoundID) -> Void = { AudioServicesPlayAlertSound($0) }
+    ) {
         self.notificationCenter = notificationCenter
+        self.playAlertSound = playAlertSound
         setupAudioSession()
         observeInterruptions()
     }
@@ -121,17 +127,10 @@ class DefaultAudioManager: AudioManager {
         stopAudioPlayer?.play()
     }
 
+    // #263: 作業・休憩の終わりは、軽い触覚 (UIImpactFeedbackGenerator) ではなく振動 (ブーッ) で知らせる。
+    // f7b03c4 で触覚 1 回に変わっていた。振動には Apple の文書が勧める PlayAlertSound を使う
     func vibration() {
-        // iOS 17: More efficient haptic feedback
-        if #available(iOS 17.0, *) {
-            // Use modern haptic feedback when available
-            let impactFeedback = UIImpactFeedbackGenerator(style: .medium)
-            impactFeedback.impactOccurred()
-        } else {
-            // Fallback to system sound for older iOS versions
-            let systemSoundID = SystemSoundID(kSystemSoundID_Vibrate)
-            AudioServicesPlaySystemSound(systemSoundID)
-        }
+        playAlertSound(SystemSoundID(kSystemSoundID_Vibrate))
     }
 
     func setUp(workingSound: String) {
