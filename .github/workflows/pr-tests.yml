@@ -3,9 +3,12 @@ name: pr-tests
 on:
   pull_request:
     branches: [master]
+  # release-sync (#213) が作る bump PR 用。GITHUB_TOKEN で作った PR では pull_request が起動しないので、
+  # 同じ branch で dispatch して、必須の check (pr-tests) を head の commit に付ける。
+  workflow_dispatch:
 
 concurrency:
-  group: pr-tests-${{ github.event.pull_request.number }}
+  group: pr-tests-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:

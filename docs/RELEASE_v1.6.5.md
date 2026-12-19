@@ -53,10 +53,13 @@
 - `.mixWithOthers` のセッションが電話で止まるか
 - アプリが背面に行かない割り込み（バナーの着信・Siri）で「再開してよい」が付かないことがあるか（レビューの M-3。あると次のフェーズまで無音のまま）
 
+## 提出するときにやること
+
+- 提出したビルドの commit（build 70 なら `df6508e`）に `git tag -a submitted/v1.6.5 <commit>` を付けて push する。配信の翌朝、`release-sync` workflow（#213）がこのタグを見て `v1.6.5` タグを付け、1.6.6 への bump PR を作る
+
 ## 承認後にやること
 
-- 提出したビルドの commit に `v1.6.5` タグを付けて push する
-- `MARKETING_VERSION` を 1.6.6 に上げる PR を出す（`release-version-bump-check`）
+- 配信の翌朝、`release-sync` が `v1.6.5` タグと 1.6.6 への bump PR を作ったかを見る。bump PR はチェックが通ったらマージする（`release-version-bump-check`）。`submitted/v1.6.5` が無かったときは、タグを頼む issue が立つので、手で `v1.6.5` を付ける
 - #258 は、上の耳の項目の結果を根拠に書いて close する（PR #259 は `Refs`）
 - #228 の物差し（人の項目が起動と耳だけ）を、この表で判定してコメントする
 
