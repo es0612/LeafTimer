@@ -1,0 +1,129 @@
+name: release-sync
+
+# Issue #213: App Store で配信されたら、v<ver> タグと次のパッチへの bump PR を自動で作る。
+# 判定は app/bin/release-sync.rb (テストは app/bin/test_release_sync.rb)。ここは GitHub への書き込みだけ。
+#
+# 前提: 提出するとき、提出したビルドの commit に `submitted/v<ver>` タグを付けて push しておく。
+#       無ければタグは付けず、issue で人に頼む。
+
+on:
+  schedule:
+    - cron: '30 22 * * *' # 毎朝 07:30 JST
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+  actions: write # bump PR に pr-tests を workflow_dispatch で走らせる
+
+concurrency:
+  group: release-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: master
+          fetch-depth: 0 # タグを全部読む
+
+      - name: Plan
+        run: |
+          ruby app/bin/release-sync.rb plan > "$RUNNER_TEMP/plan.json"
+          cat "$RUNNER_TEMP/plan.json"
+
+      - name: Apply
+        run: |
+          set -euo pipefail
+          PLAN="$RUNNER_TEMP/plan.json"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+
+          # 同じタイトルの open issue が無いときだけ立てる (毎朝の重複を防ぐ)
+          open_issue() {
+            local title="$1" body="$2"
+            local n
+            n=$(gh issue list --state open --search "in:title \"$title\"" --json title \
+                  --jq "map(select(.title == \"$title\")) | length")
+            if [ "$n" -gt 0 ]; then
+              echo "issue はもうある: $title"
+            else
+              gh issue create --title "$title" --body "$body"
+            fi
+          }
+
+          count=$(jq '.actions | length' "$PLAN")
+          echo "actions: $count 件"
+          for i in $(seq 0 $((count - 1))); do
+            kind=$(jq -r ".actions[$i].kind" "$PLAN")
+            case "$kind" in
+              tag)
+                tag=$(jq -r ".actions[$i].tag" "$PLAN")
+                from=$(jq -r ".actions[$i].from" "$PLAN")
+                sha=$(git rev-list -n 1 "$from")
+                git tag -a "$tag" "$sha" -m "$tag (App Store で配信。$from から release-sync が付けた)"
+                git push origin "$tag"
+                echo "✅ $tag を $sha に付けた"
+                ;;
+              missing_tag)
+                tag=$(jq -r ".actions[$i].tag" "$PLAN")
+                open_issue "$tag のタグを付ける (App Store で配信済み)" \
+                  "release-sync (#213) が、App Store の公開中バージョンが ${tag#v} になったのを見つけましたが、\`submitted/$tag\` タグが無いのでタグを付けられませんでした。
+
+          提出したビルドの commit に \`git tag -a $tag <commit>\` を付けて push してください (次からは提出のときに \`submitted/$tag\` を push しておけば自動で付きます)。
+
+          Refs #213"
+                ;;
+              bump)
+                from=$(jq -r ".actions[$i].from" "$PLAN")
+                to=$(jq -r ".actions[$i].to" "$PLAN")
+                branch="release-sync/bump-$to"
+                if git ls-remote --exit-code --heads origin "$branch" > /dev/null; then
+                  echo "$branch はもうある (PR 作成済みか、人が作業中)"
+                  continue
+                fi
+                git checkout -b "$branch"
+                ruby app/bin/release-sync.rb bump "$from" "$to"
+                git commit -m "chore: MARKETING_VERSION を $to に上げる ($from 配信後)" -- app/LeafTimer.xcodeproj/project.pbxproj
+                git push origin "$branch"
+                body="$from が App Store で配信されたので、次のパッチに上げる。承認済みの $from のままだと、次に \`app/\` を変える merge で Xcode Cloud のビルドが ITMS-90186 / 90062 で失敗する。
+
+          ## Version bump
+          - MARKETING_VERSION: $from → $to
+          - CURRENT_PROJECT_VERSION: 変えない (Xcode Cloud がビルド番号を決める)
+
+          release-sync (#213) が作った PR。\`pr-tests\` は workflow_dispatch で走らせている (GITHUB_TOKEN で作った PR では pull_request の workflow が起動しないため)。
+
+          Refs #213"
+                if gh pr create --base master --head "$branch" --title "chore: MARKETING_VERSION を $to に上げる ($from 配信後)" --body "$body"; then
+                  gh workflow run pr-tests.yml --ref "$branch"
+                else
+                  open_issue "MARKETING_VERSION を $to に上げる PR を作る ($from 配信後)" \
+                    "release-sync (#213) は \`$branch\` を push しましたが、PR を作れませんでした (リポの設定「Allow GitHub Actions to create and approve pull requests」が無効かもしれません)。
+
+          https://github.com/${{ github.repository }}/compare/master...$branch から PR を作ってください。
+
+          Refs #213"
+                fi
+                git checkout master
+                ;;
+              marketing_behind)
+                live=$(jq -r ".actions[$i].live" "$PLAN")
+                marketing=$(jq -r ".actions[$i].marketing" "$PLAN")
+                open_issue "MARKETING_VERSION ($marketing) が公開中の $live より古い" \
+                  "release-sync (#213) が見つけました。pbxproj の MARKETING_VERSION を確かめてください。
+
+          Refs #213"
+                ;;
+              *)
+                echo "知らない action: $kind" >&2
+                exit 1
+                ;;
+            esac
+          done

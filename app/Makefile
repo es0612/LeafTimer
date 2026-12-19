@@ -83,7 +83,7 @@ format-check:
 quality: lint format-check
 	@echo "Code quality checks completed"
 
-tests: precheck cocoapods-lock-check localization-check dynamic-type-check plan-docs-check claude-md-size-check gitignore-check store-screenshots-check-test sort lint unit-tests
+tests: precheck cocoapods-lock-check localization-check dynamic-type-check plan-docs-check claude-md-size-check release-sync-test gitignore-check store-screenshots-check-test sort lint unit-tests
 
 beta:
 	@/usr/bin/time fastlane beta
@@ -131,6 +131,13 @@ claude-md-size-check:
 	@echo "Running claude-md-size-check..."
 	@ruby bin/test_claude_md_size_check.rb
 	@ruby bin/claude-md-size-check.rb
+
+# Issue #213: release-sync (毎朝の workflow が配信を見てタグと bump PR を作る) の判定の unit test。
+# 本体は GitHub Actions でしか動かないので、判定の部分だけを tests チェーンで常時回す。
+.PHONY: release-sync-test
+release-sync-test:
+	@echo "Running release-sync unit tests..."
+	@ruby bin/test_release_sync.rb
 
 # Issue #161: App Store 用スクショ (ja/en × iPhone 6.9" / iPad 13" × 5 画面) を
 # 撮影 → 合成 → 寸法検証する。数分かかり Simulator を使うので tests チェーンには入れない。
