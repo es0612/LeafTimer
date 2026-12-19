@@ -46,14 +46,16 @@ sort:
 # 新規 Swift ファイルの pbxproj 配線 (Issue #130)。TARGET は取り違え事故防止のため必須。
 #   make add-file FILE=LeafTimer/Components/Foo.swift TARGET=app
 #   make add-file FILE=LeafTimerTests/FooTests.swift TARGET=test
+#   make add-file FILE=LeafTimerUITests/FooUITests.swift TARGET=uitest
 add-file:
 	@test -n "$(FILE)" && test -n "$(TARGET)" || { \
-		echo "usage: make add-file FILE=<project-relative path> TARGET=app|test"; exit 1; }
+		echo "usage: make add-file FILE=<project-relative path> TARGET=app|test|uitest"; exit 1; }
 	@test -f "$(FILE)" || { echo "error: file not found: $(FILE)"; exit 1; }
 	@case "$(TARGET)" in \
 		app)  XCTARGET=LeafTimer ;; \
 		test) XCTARGET=LeafTimerTests ;; \
-		*) echo "error: TARGET must be 'app' or 'test' (got '$(TARGET)')"; exit 1 ;; \
+		uitest) XCTARGET=LeafTimerUITests ;; \
+		*) echo "error: TARGET must be 'app', 'test' or 'uitest' (got '$(TARGET)')"; exit 1 ;; \
 	esac; \
 	ruby bin/test_add_to_target.rb && \
 	ruby bin/add-to-target.rb LeafTimer.xcodeproj "$(FILE)" "$$XCTARGET" "$$(dirname "$(FILE)")"
