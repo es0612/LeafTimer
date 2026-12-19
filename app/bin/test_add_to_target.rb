@@ -5,6 +5,7 @@ require "minitest/autorun"
 require "tmpdir"
 require "fileutils"
 require "open3"
+require "xcodeproj"
 
 class AddToTargetTest < Minitest::Test
   BIN = File.expand_path("add-to-target.rb", __dir__)
@@ -42,6 +43,30 @@ class AddToTargetTest < Minitest::Test
       assert status.success?, "expected success, got: #{out}"
       assert_includes out, "added:"
       assert_includes File.read(File.join(proj, "project.pbxproj")), "PlanFixtureDummy.swift"
+    end
+  end
+
+  # Issue #237: LeafTimerUITests グループは `name = path = LeafTimerUITests`・`sourceTree = "<group>"` で、
+  # app / test のグループと形が違う。パスが二重にならず、既存グループに入り、UI テストの target だけに付くこと。
+  UITESTS_GROUP_UUID = "C625439FB874CDB3B53716EE"
+
+  def test_adds_new_file_to_uitest_target_inside_existing_group
+    with_tmp_proj do |proj|
+      groups_before = Xcodeproj::Project.open(proj).objects.grep(Xcodeproj::Project::Object::PBXGroup).size
+
+      out, status = run_cli(proj, "LeafTimerUITests/PlanFixtureUITests.swift", "LeafTimerUITests", "LeafTimerUITests")
+      assert status.success?, "expected success, got: #{out}"
+      assert_includes out, "added:"
+
+      project = Xcodeproj::Project.open(proj)
+      ref = project.files.find { |f| f.display_name == "PlanFixtureUITests.swift" }
+      refute_nil ref, "file ref not found in project"
+      assert_equal File.join(File.dirname(proj), "LeafTimerUITests", "PlanFixtureUITests.swift"), ref.real_path.to_s
+      assert_equal UITESTS_GROUP_UUID, ref.parent.uuid, "ref must live in the existing LeafTimerUITests group"
+      assert_equal groups_before, project.objects.grep(Xcodeproj::Project::Object::PBXGroup).size, "no new group"
+
+      in_target = project.targets.to_h { |t| [t.name, t.source_build_phase.files_references.include?(ref)] }
+      assert_equal({ "LeafTimer" => false, "LeafTimerTests" => false, "LeafTimerUITests" => true }, in_target)
     end
   end
 

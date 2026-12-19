@@ -30,7 +30,7 @@ CLAUDE.md ルール 26 / 27 / 28 / 29 / 43 の実体。各項目の事故経緯�
 
 ## pbxproj (ルール 28)
 
-- 新規 Swift ファイルの配線は手編集せず `make add-file FILE=<project 相対パス> TARGET=app|test` を使う (sort + precheck まで自動、idempotent)。TARGET は必須 — app/test の取り違えは「テストが本番バイナリに入る」事故になる。
+- 新規 Swift ファイルの配線は手編集せず `make add-file FILE=<project 相対パス> TARGET=app|test|uitest` を使う (sort + precheck まで自動、idempotent)。TARGET は必須 — app/test の取り違えは「テストが本番バイナリに入る」事故になる。
 - 配線 (pbxproj 差分) はそのファイルを追加する commit 自体に含める。後送りすると task review で指摘され fix round が 1 つ増える。
 - 未配線の .swift が複数あると `make add-file` を `&&` で連結できない (1 回目の内部 precheck が 2 つ目を orphan 判定して exit 2)。1 ファイルずつ実行する。
 - orphan (target 未 attach) は `make precheck` が検出する。扱いは liveness grep でなく「放棄 → 削除 / 配線忘れ → attach」の意図判断で決める (材料: git log の最終更新時期 + live 等価実装の有無)。意図的な orphan は `ruby bin/xcode-precheck.rb --update-baseline` で baseline に追加する。

@@ -56,7 +56,7 @@
 
 ### プロジェクト固有の制約
 
-28. Swift ファイル追加は `make add-file FILE=… TARGET=app|test` (手編集禁止、配線は同じ commit に含める)。target/SPM 参照の削除と orphan の扱い → skill `leaftimer-xcode-deps`。
+28. Swift ファイル追加は `make add-file FILE=… TARGET=app|test|uitest` (手編集禁止、配線は同じ commit に含める)。target/SPM 参照の削除と orphan の扱い → skill `leaftimer-xcode-deps`。
 29. SPM 依存の追加・更新時は `Package.resolved` が `git status` に出るか確認する (`*.xcworkspace` の ignore に巻き込まれる) → skill `leaftimer-xcode-deps`。
 30. `.app` を `find app/build` で探さない。`-showBuildSettings` の `BUILT_PRODUCTS_DIR` で実パスを取る → skill `leaftimer-simulator-verification`。
 31. トップ画面の背景は work/break × light/dark の 4 状態。overlay は `.ultraThinMaterial` + semantic color にし 4 状態 (×ロケール) を目視する → skill `leaftimer-simulator-verification`。
