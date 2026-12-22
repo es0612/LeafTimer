@@ -31,7 +31,7 @@
 
 ## Tasks
 
-- [ ] `LeafTimer/Analytics/AnalyticsEvent.swift`・`AnalyticsLogger.swift` を足し `make add-file` で配線する
-- [ ] `TimerViewModel` / `SettingViewModel` から送り、`SceneDelegate` で本物を渡す
-- [ ] `LeafTimerTests/AnalyticsEventTests.swift` で操作ごとのイベントを守る
-- [ ] plan を `archive/` へ移してから PR を作る
+- [x] `LeafTimer/Analytics/AnalyticsEvent.swift`・`AnalyticsLogger.swift` を足し `make add-file` で配線する
+- [x] `TimerViewModel` / `SettingViewModel` から送り、`SceneDelegate` で本物を渡す
+- [x] `LeafTimerTests/AnalyticsEventTests.swift` で操作ごとのイベントを守る
+- [x] plan を `archive/` へ移してから PR を作る
