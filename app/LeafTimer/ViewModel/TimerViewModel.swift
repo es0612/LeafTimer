@@ -11,6 +11,7 @@ class TimerViewModel: ObservableObject {
     var reviewPolicy: ReviewRequestPolicy
     var reviewRequester: ReviewRequesting
     var notificationScheduler: NotificationScheduler
+    private let analytics: AnalyticsLogging
 
     // MARK: - Observed Parameter
 
@@ -58,6 +59,7 @@ class TimerViewModel: ObservableObject {
         reviewPolicy: ReviewRequestPolicy = ThresholdReviewRequestPolicy(),
         reviewRequester: ReviewRequesting = StoreKitReviewRequester(),
         notificationScheduler: NotificationScheduler = DefaultNotificationScheduler(),
+        analytics: AnalyticsLogging = DisabledAnalyticsLogger(),
         now: @escaping () -> Date = { Date() }
     ) {
         self.timerManager = timerManager
@@ -67,6 +69,7 @@ class TimerViewModel: ObservableObject {
         self.reviewPolicy = reviewPolicy
         self.reviewRequester = reviewRequester
         self.notificationScheduler = notificationScheduler
+        self.analytics = analytics
         self.now = now
 
         fullTimeSecond = 25 * 60
@@ -136,11 +139,28 @@ class TimerViewModel: ObservableObject {
             if !breakState {
                 audioManager.start()
             }
+            analytics.log(breakState ? .breakStart : .focusStart)
 
         case true:
+            analytics.log(manualStopEvent)
             stopRunning()
             audioManager.stop()
         }
+    }
+
+    // Issue #268: 手で止めたときのイベント (自動停止では送らない)
+    private var manualStopEvent: AnalyticsEvent {
+        // 途中で作業時間の設定を短くすると差が負になりうるので 0 で止める
+        breakState ? .breakSkip : .focusCancel(elapsedSeconds: max(0, fullTimeSecond - currentTimeSecond))
+    }
+
+    private func logPhaseChanges(fromBreak: Bool, completedWorkCount: Int, stopped: Bool = false) {
+        AnalyticsEvent.phaseChanges(
+            fromBreak: fromBreak,
+            completedWorkCount: completedWorkCount,
+            toBreak: breakState,
+            stopped: stopped
+        ).forEach(analytics.log)
     }
 
     // 手で止める処理と自動停止で共通の部分。音の扱いは呼び出し側に残す
@@ -222,10 +242,12 @@ class TimerViewModel: ObservableObject {
             breakState = false
             audioManager.finishBreak()
             audioManager.startAfterBreak() // #240: start() だと鳴ったばかりのアラームを止める
+            logPhaseChanges(fromBreak: true, completedWorkCount: 0)
         } else {
             breakState = true
             audioManager.finish()
             countWork()
+            logPhaseChanges(fromBreak: false, completedWorkCount: 1)
         }
     }
 
@@ -291,11 +313,15 @@ class TimerViewModel: ObservableObject {
         if result.stopped {
             // #258: 鳴らすものは無いが、AudioManager の「作業の音を鳴らしているはず」を下ろす
             audioManager.stop()
+            let wasBreak = breakState
             autoStop()
+            logPhaseChanges(fromBreak: wasBreak, completedWorkCount: result.completedWorkCount, stopped: true)
             return
         }
 
+        let wasBreak = breakState
         breakState = result.breakState
+        logPhaseChanges(fromBreak: wasBreak, completedWorkCount: result.completedWorkCount)
         currentTimeSecond = result.remainingSeconds
         self.endDate = result.newEndDate
 
