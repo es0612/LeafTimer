@@ -6,6 +6,7 @@ class SettingViewModel: ObservableObject {
 
     var userDefaultWrapper: UserDefaultsWrapper
     var reviewRequester: ReviewRequesting
+    private let analytics: AnalyticsLogging
 
     // MARK: - Observed Parameter
 
@@ -29,10 +30,12 @@ class SettingViewModel: ObservableObject {
 
     init(
         userDefaultWrapper: UserDefaultsWrapper,
-        reviewRequester: ReviewRequesting = StoreKitReviewRequester()
+        reviewRequester: ReviewRequesting = StoreKitReviewRequester(),
+        analytics: AnalyticsLogging = DisabledAnalyticsLogger()
     ) {
         self.userDefaultWrapper = userDefaultWrapper
         self.reviewRequester = reviewRequester
+        self.analytics = analytics
     }
 
     func openAppStoreReviewPage() {
@@ -40,11 +43,19 @@ class SettingViewModel: ObservableObject {
     }
 
     func write(selected: Int, item: String) {
+        let isChanged = readInt(item: item) != selected
         userDefaultWrapper.saveData(key: item, value: selected)
+        if isChanged, let setting = AnalyticsSetting(userDefaultKey: item) {
+            analytics.log(.settingChange(setting, value: setting.analyticsValue(selected: selected)))
+        }
     }
 
     func write(isOn: Bool, item: String) {
+        let isChanged = readBool(item: item) != isOn
         userDefaultWrapper.saveData(key: item, value: isOn)
+        if isChanged, let setting = AnalyticsSetting(userDefaultKey: item) {
+            analytics.log(.settingChange(setting, value: isOn ? 1 : 0))
+        }
     }
 
     func readInt(item: String) -> Int {

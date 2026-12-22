@@ -18,16 +18,19 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         // Issue #70: 同一の UserDefaults.standard を見るラッパーを VM ごとに
         // 別インスタンス生成していたため 1 つに集約する (振る舞いは不変)。
         let userDefaultWrapper = LocalUserDefaultsWrapper()
+        let analytics = FirebaseAnalyticsLogger()
 
         let contentView = TimerView(
             timerViewModel: TimerViewModel(
                 timerManager: DefaultTimerManager(),
                 audioManager: DefaultAudioManager(),
                 userDefaultWrapper: userDefaultWrapper,
-                sessionStatsRepository: LocalSessionStatsRepository()
+                sessionStatsRepository: LocalSessionStatsRepository(),
+                analytics: analytics
             ),
             settingViewModel: SettingViewModel(
-                userDefaultWrapper: userDefaultWrapper
+                userDefaultWrapper: userDefaultWrapper,
+                analytics: analytics
             )
         )
 
