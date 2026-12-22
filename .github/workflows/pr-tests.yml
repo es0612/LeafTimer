@@ -14,8 +14,10 @@ concurrency:
 jobs:
   pr-tests:
     name: pr-tests
-    runs-on: macos-26
-    timeout-minutes: 30
+    # GitHub の Apple シリコンの Mac は混んで借りられず、始まる前に打ち切られることが多いので、Intel の Mac を使う
+    # （2026-12-23）。遅いので時間の上限も延ばした。混雑が収まったら macos-26 と 30 分に戻す。
+    runs-on: macos-26-intel
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
 
