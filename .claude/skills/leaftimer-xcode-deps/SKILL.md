@@ -15,6 +15,11 @@ CLAUDE.md ルール 26 / 27 / 28 / 29 / 43 の実体。各項目の事故経緯�
 - Gemfile.lock と Podfile.lock の `COCOAPODS:` 行の一致は `make cocoapods-lock-check` (tests チェーン内) が守る。
 - Xcode Cloud の `ci_post_clone.sh` は master 限定トリガーで PR 検証できない。#147 で brew の `ruby@3.4` (keg-only、PATH 先頭) + `bundle exec pod install` に移した (Xcode Cloud には brew の cocoapods 1.17.0 が preinstall 済みで、素の `pod` は lock の 1.16.2 とずれていた。build 45 のログで確認)。受け入れは merge 後の Xcode Cloud ログの `cocoapods via bundler: 1.16.2` 行で見る。
 
+## worktree でビルドする時
+
+- `Keys.plist` と `GoogleService-Info.plist` は git に入っていないので、worktree には無く、そのままだとビルドが必ず失敗する。`git worktree add` の直後に、本体の `app/` 配下から同じパスへコピーする。中身は認証情報なので表示・commit しない。worktree を消す時はコピーも一緒に消す (2026-12-18)。
+- worktree の `pod install` が文字コードのエラーで止まったら、`LANG=en_US.UTF-8` を前置して流し直す (2026-12-18)。
+
 ## Dependabot の PR と secrets
 
 - Dependabot が作る PR の Actions は、Actions 用の secrets を読めない。`pr-tests.yml` が使う `KEYS_PLIST_BASE64` / `GOOGLE_SERVICE_INFO_PLIST_BASE64` は、Dependabot 用の secrets にも同じ名前で登録してある (2026-11-18、#204)。workflow に secret を足したら、Dependabot 側にも登録する。
