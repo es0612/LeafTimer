@@ -53,7 +53,7 @@ LeafTimerは、静かに集中するためのシンプルなポモドーロタ�
 ・読書や作業の時間を区切りたい方
 ・時間の使い方を見直したい方
 
-集中の記録（履歴）は端末の中だけに保存されます。
+履歴の画面の記録は、端末の中だけに保存されます。
 ```
 
 ## en-US (v1.5 で英語ローカリゼーションを新規追加)
@@ -104,4 +104,4 @@ Great for
 - Staying focused on projects
 - Improving your time management
 
-Your session history is stored only on your device.
+The records on your History screen are stored only on your device.
