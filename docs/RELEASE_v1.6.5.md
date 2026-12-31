@@ -1,10 +1,11 @@
 # LeafTimer v1.6.5 リリースノート
 
-- ステータス: validating（2026-12-11 に、ASC へ 1.6.5 を新規作成し、What's New（ja / en）と build 70 を入れた。読み戻しは一致。状態は「1.6.5 提出準備中」で、審査には出していない。残りは人の耳の確認と、提出の依頼）
-- 対象: MARKETING_VERSION 1.6.5（1.6.4 の配信後に PR #247 で上げた）。紐付けたビルドは build 70（PR #259 の merge `df6508e` から Xcode Cloud の `Default` workflow が作成。Xcode 27.2 (27B52)。2026-12-11 に TestFlight で「提出準備完了」、Xcode Cloud のビルドの概要で最終コミットを確認）
-- 入力元: v1.6.4 タグ以降の merged PR のうちユーザーに見える変更（#249 = #242、#253 = #217、#256 = #235、#259 = #258）。#249 のうち #246（評価の依頼を出せた時だけ記録する）、#252（#248、テスト用ライブラリの更新）、docs は載せない
+- ステータス: validating（2026-12-31 08:56 JST に build 74 で審査へ提出し、「1.6.5 審査待ち」を読み戻した。承認後は自動で公開する設定。提出前の表で「未」の耳の項目は、Shinya が提出を選んだ時点で未確認のまま。同じ日に、ASC のビルドを 70 から 74 に替え、What's New に振動の 1 行を足し、説明文の最後の 1 行を直した。ja / en の全項目とビルド番号を読み戻し、リポの値と一致。年齢制限は 7 ステップとも未回答 0、TestFlight の 74 は「提出準備完了」・セッション 3・クラッシュ 0。以下は 12-11 の記録: ASC へ 1.6.5 を新規作成し、What's New（ja / en）と build 70 を入れた。読み戻しは一致。この時点の状態は「1.6.5 提出準備中」）
+- 対象: MARKETING_VERSION 1.6.5（1.6.4 の配信後に PR #247 で上げた）。**提出するのは build 74**（PR #269 の merge `e10d74e` から Xcode Cloud の `Default` workflow が作成、2026-12-23）。73 以前には #268（Firebase Analytics のイベント）が入っていない。12-11 に紐付けたビルドは build 70（PR #259 の merge `df6508e` から Xcode Cloud の `Default` workflow が作成。Xcode 27.2 (27B52)。2026-12-11 に TestFlight で「提出準備完了」、Xcode Cloud のビルドの概要で最終コミットを確認）
+- 入力元: v1.6.4 タグ以降の merged PR のうちユーザーに見える変更（#249 = #242、#253 = #217、#256 = #235、#259 = #258、#264 = #263）。#269（#268、利用状況のイベント送信）は画面に出ないので載せない。#249 のうち #246（評価の依頼を出せた時だけ記録する）、#252（#248、テスト用ライブラリの更新）、docs は載せない
 - `asc-submission-prep` skill が「What's New」節を ASC の「このバージョンの最新情報」に使う
 - 説明文・キーワード・プロモーション用テキスト・URL・著作権は 1.6.4 から変えていない（2026-12-11 に ASC の値と `docs/app-store-metadata.md` を ja / en とも全文で比べ、一致）
+- 説明文の最後の 1 行は 2026-12-31 に「履歴の画面の記録は、端末の中だけに保存されます。」へ直した（#268 で集中の開始・終了などを Firebase に送るようになったため）。同じ理由で、公開中のプライバシーポリシー（https://note.com/es0612swift/n/n7e19858b309e ）も同日に日英とも直した。`docs/ver1_2/privacy-policy.md` は古い写しで、直していない
 - 年齢制限は 7 ステップとも回答済みで未回答 0（広告 = はい）。App プライバシーにエラーの表示なし。App Review の連絡先は新しいバージョンにも入っていた（2026-12-11）
 
 ## What's New（WIP。提出の準備で PO が確かめる）
@@ -13,6 +14,7 @@
 
 ・電話などで作業中の音が止まったあと、音が戻るようにしました
 ・タイマーを止めたあと、次のアラームが途中から鳴ることがある問題を直しました
+・作業と休憩の終わりのバイブレーションを、気づきやすい振動に変えました
 ・自動で止まったときの通知が、アプリを開いても通知センターに残るようにしました
 ・履歴の過去7日のグラフを、VoiceOver で「日付、回数」と読み上げるようにしました
 
@@ -20,6 +22,7 @@
 
 - The focus sound now comes back after a phone call or other interruption
 - Fixed the alarm sometimes starting partway through after you stop the timer
+- The end of a work or break session now uses a stronger vibration
 - The "timer stopped" notification now stays in Notification Center after you open the app
 - VoiceOver now reads each day of the 7-day history chart as "date, count"
 
@@ -36,9 +39,9 @@
 | 項目 | 担当 | 状態 | 関連 |
 |---|---|---|---|
 | 提出と同じ世代の Xcode で作ったビルドが、iOS 27.2 の iPhone と iPad で起動する（ja / en） | Claude（Xcode 27.2 の Release ビルドを、iOS 27.2 の Simulator の iPhone 17 と iPad Pro 13-inch (M5) に入れて起動。スクショで最初の画面を確認、クラッシュ記録 0 件） | 済み（2026-12-11。提出するバイナリそのものではない） | #201 |
-| build 70 を TestFlight で入れ、iOS 27 の iPhone で起動する（提出するバイナリそのもの）。ロゴの画面から 5 秒以内に進む | 人（TestFlight のインストールは人の端末で行う） | 未 | #201, #228 |
+| build 74 を TestFlight で入れ、iPhone で起動する（提出するバイナリそのもの）。ロゴの画面から 5 秒以内に進む | 人（TestFlight のインストールは人の端末で行う） | 起動は済み（2026-12-29、集中を始めて止め、GA4 に 1.6.5 のイベントが届いた。#268）。5 秒以内かは未 | #201, #228 |
 | 直す前の版（iPhone に入っている TestFlight の build 69）で、作業中（音あり）に着信 → 切る → 作業の音が戻らない（直す前の再現。build 70 を入れる前に 1 回。通話中に音が止まったかも見る） | 人（耳で聞く） | 未 | #258 |
-| 1.6.5 で、作業中（音あり）に着信 → 切る → 5 秒以内に作業の音が戻る | 人（耳で聞く） | 未 | #258 |
+| 1.6.5 で、作業中（音あり）に着信 → 切る → 5 秒以内に作業の音が戻る | 人（耳で聞く） | 済み（2026-12-31、Shinya が「音が戻った」と回答） | #258 |
 | 1.6.5 で、作業中にホームへ出て戻る → 音が途切れない・頭に戻らない | 人（耳で聞く） | 未 | #258（レビューの M-7） |
 | 1.6.5 で、通話が作業の終わりをまたぐ（作業 5 分・休憩 5 分で、残り 1 分のときに約 2 分の通話）→ 切った後、画面が休憩（残り約 4 分）で、作業の音は鳴っていない。休憩が 1 分だと通話中に休憩も終わり、次の作業に入るのが正しい動きになるので、休憩は 5 分にする（`TimerViewModel.handleWillEnterForeground` の追いつき） | 人（本物の通話が要る。見るのは画面と音） | 未 | #258（レビューの M-4） |
 | 1.6.5 で、作業中に Siri を呼んで閉じる（アプリが背面に行かない割り込み）→ 5 秒以内に作業の音が戻る | 人（耳で聞く） | 未 | #258（レビューの M-3） |
@@ -55,11 +58,12 @@
 
 ## 提出するときにやること
 
-- 提出したビルドの commit（build 70 なら `df6508e`）に `git tag -a submitted/v1.6.5 <commit>` を付けて push する。配信の翌朝、`release-sync` workflow（#213）がこのタグを見て `v1.6.5` タグを付け、1.6.6 への bump PR を作る
+- 提出したビルドの commit（build 74 は `e10d74e`）に `git tag -a submitted/v1.6.5 <commit>` を付けて push する。配信の翌朝、`release-sync` workflow（#213）がこのタグを見て `v1.6.5` タグを付け、1.6.6 への bump PR を作る
 
 ## 承認後にやること
 
 - 配信の翌朝、`release-sync` が `v1.6.5` タグと 1.6.6 への bump PR を作ったかを見る。bump PR はチェックが通ったらマージする（`release-version-bump-check`）。`submitted/v1.6.5` が無かったときは、タグを頼む issue が立つので、手で `v1.6.5` を付ける
+- #268 の残り 4 つのイベント（`focus_complete` / `break_start` / `break_skip` / `setting_change`）と経過秒を GA4 MCP で確かめて close する
 - #258 は、上の耳の項目の結果を根拠に書いて close する（PR #259 は `Refs`）
 - #228 の物差し（人の項目が起動と耳だけ）を、この表で判定してコメントする
 
