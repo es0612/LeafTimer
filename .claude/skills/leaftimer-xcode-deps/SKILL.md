@@ -1,6 +1,6 @@
 ---
 name: leaftimer-xcode-deps
-description: Use when touching LeafTimer's Xcode project or dependencies — adding/removing Swift files or targets (pbxproj), Podfile / Podfile.lock / Gemfile / Gemfile.lock, SPM Package.resolved, CI install steps for CocoaPods/Bundler, ruby checkers wired into make, secrets for Dependabot PRs, adding keys to Info.plist, or choosing a test framework / test pod version.
+description: Use when touching LeafTimer's Xcode project or dependencies — adding/removing Swift files or targets (pbxproj), Podfile / Podfile.lock / Gemfile / Gemfile.lock, SPM Package.resolved, CI install steps for CocoaPods/Bundler, ruby checkers wired into make, secrets for Dependabot PRs, adding keys to Info.plist, adding or checking Firebase Analytics / GA4 events (including the privacy policy text), or choosing a test framework / test pod version.
 ---
 
 # LeafTimer Xcode 構成・依存
@@ -19,6 +19,13 @@ CLAUDE.md ルール 26 / 27 / 28 / 29 / 43 の実体。各項目の事故経緯�
 
 - `Keys.plist` と `GoogleService-Info.plist` は git に入っていないので、worktree には無く、そのままだとビルドが必ず失敗する。`git worktree add` の直後に、本体の `app/` 配下から同じパスへコピーする。中身は認証情報なので表示・commit しない。worktree を消す時はコピーも一緒に消す (2026-12-18)。
 - worktree の `pod install` が文字コードのエラーで止まったら、`LANG=en_US.UTF-8` を前置して流し直す (2026-12-18)。
+
+## 計測 (Firebase Analytics) のイベントを足す・確かめる時
+
+- 集計で使うパラメータは、配信の前に GA4 のカスタム定義へ登録する。登録より前のデータには付かない (2026-12-29 #268)。
+- 届いたかを見る時は、先に TestFlight のビルド番号で、そのイベントが入ったビルドかを確かめる (版番号だけでは分からない)。操作のあとホーム画面に戻してから GA4 のリアルタイムを見る (Firebase はイベントをためて、裏に回った時に送る)。集計の画面に出るのは翌日以降 (2026-12-29)。
+- 届かない時は、同じ操作をもう一度してもらって結果を見るまで、原因を断定せず「未確認」と書く。「ビルドに入っていない」という見立てを先に出して外した (2026-12-29)。
+- 計測を足す版では、App Store の申告だけでなく、公開中のプライバシーポリシー (note の記事) と説明文も同じ版で直す。1.6.5 では「端末内のみ保存」の文が残っていて、提出の直前に気づいた。`docs/ver1_2/privacy-policy.md` は古い写しで、公開先ではない (2026-12-31)。
 
 ## Dependabot の PR と secrets
 
